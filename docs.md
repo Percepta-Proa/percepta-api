@@ -1,4 +1,4 @@
-# Fluxo inicial do projeto
+﻿# Fluxo inicial do projeto
 
 Este exemplo implementa um CRUD simples de tarefas para mostrar o fluxo:
 
@@ -36,20 +36,18 @@ O Spring encontra e injeta as classes pelo construtor. Por isso `TaskControllerE
 
 ## 3. Configurar o MongoDB
 
-No `application.properties`, configure a URI usando variável de ambiente:
+No arquivo `.env`, configure a URI do MongoDB:
 
 ```properties
-spring.data.mongodb.uri=${MONGODB_URI}
+spring.mongodb.uri=mongodb+srv://usuario:senha@cluster.mongodb.net/percepta
 ```
 
-Exemplo no PowerShell:
+Para começar, copie `.env.example` para `.env` na raiz do projeto e substitua
+os valores de exemplo. O arquivo `.env` é ignorado pelo Git e não deve ser
+versionado.
 
-```powershell
-$env:MONGODB_URI="mongodb+srv://usuario:senha@cluster.mongodb.net/percepta"
-.\gradlew.bat bootRun
-```
-
-Não versionar usuário, senha ou a URI real. No MongoDB Atlas, crie o usuário e libere o IP da máquina em **Network Access**.
+O projeto importa esse arquivo automaticamente por meio de
+`spring.config.import=optional:file:./.env[.properties]`.
 
 ## 4. Testar com Postman
 

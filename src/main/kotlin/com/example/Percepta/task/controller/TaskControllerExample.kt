@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/tasks")
-class TaskControllerExample(
+class   TaskControllerExample(
     private val taskService: TaskServiceExample
 ) {
     @GetMapping
