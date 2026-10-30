@@ -1,26 +1,20 @@
 ﻿# Percepta API
 
-API REST de exemplo para gerenciamento de tarefas, construída com Kotlin,
-Spring Boot, Spring Data MongoDB e Gradle.
+Back-end do Percepta, app de imagem pessoal que analisa a foto do usuário
+(roupa e postura) e devolve um feedback de acordo com o **contexto** e o
+**objetivo** escolhidos. Construído com Kotlin, Spring Boot, Spring Data
+MongoDB e Gradle.
+
+O contrato dos endpoints (o que o app envia e recebe) está em [`docs.md`](docs.md).
 
 ## Pré-requisitos
 
-Antes de começar, instale:
+- Git
+- Java JDK 17 ou superior
+- MongoDB local ou uma conta no [MongoDB Atlas](https://www.mongodb.com/atlas)
+- [Postman](https://www.postman.com/downloads/) (ou similar) para testar as rotas
 
-- Git;
-- Java JDK 17 ou superior;
-- MongoDB local ou uma conta no [MongoDB Atlas](https://www.mongodb.com/atlas);
-- o [Postman](https://www.postman.com/downloads/) para fazer requisições HTTP.
-
-Confirme as instalações:
-
-```bash
-git --version
-java -version
-```
-
-O projeto inclui o Gradle Wrapper, portanto não é necessário instalar o
-Gradle separadamente.
+O projeto inclui o Gradle Wrapper, então não é preciso instalar o Gradle.
 
 ## 1. Clonar o projeto
 
@@ -29,23 +23,10 @@ git clone https://github.com/Percepta-app/Back.git
 cd Back
 ```
 
-No Windows PowerShell, os comandos são os mesmos. Se o repositório já estiver
-clonado, apenas entre na pasta do projeto:
-
-```powershell
-cd caminho\para\Back
-```
-
 ## 2. Configurar o MongoDB
 
-A aplicação lê a conexão pela variável `PERCEPTA_MONGODB_URI`, armazenada no arquivo
-local `.env`. A URI deve apontar para um banco chamado `percepta`; a coleção
-`tasks` é criada e usada pelo Spring Data MongoDB.
-
-### Criar o arquivo `.env`
-
-Na raiz do projeto, onde estão `build.gradle.kts` e `README.md`, copie o
-arquivo de exemplo:
+A conexão é lida do arquivo `.env`, na raiz do projeto (onde ficam o
+`build.gradle.kts` e este README). Copie o exemplo:
 
 **Windows PowerShell:**
 
@@ -59,163 +40,93 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Depois, abra o arquivo `.env` e informe a URI do seu banco. Para MongoDB local,
-o conteúdo pode permanecer assim:
+Para MongoDB local, o conteúdo fica assim:
 
 ```env
-spring.data.mongodb.uri=mongodb://localhost:27017/percepta
+spring.mongodb.uri=mongodb://localhost:27017/percepta
 ```
 
-O arquivo `.env` é ignorado pelo Git e não deve ser enviado para o GitHub.
-
-### MongoDB local
-
-Inicie o serviço do MongoDB. Não é necessário configurar variáveis no
-terminal: o projeto usará automaticamente a URI definida no arquivo `.env`.
-
-### MongoDB Atlas
-
-1. Crie um cluster e um usuário de banco de dados no Atlas.
-2. Em **Network Access**, permita o IP da máquina que executará a API.
-3. No arquivo `.env`, substitua a URI de exemplo pela connection string do Atlas:
+Para o Atlas, troque pela connection string do seu cluster (e libere o seu IP
+em **Network Access**):
 
 ```env
-spring.data.mongodb.uri=mongodb+srv://usuario:senha@cluster.mongodb.net/percepta
+spring.mongodb.uri=mongodb+srv://usuario:senha@cluster.mongodb.net/percepta
 ```
 
-Não versione a URI real nem compartilhe credenciais. No Atlas, configure
-também o acesso da máquina em **Network Access**.
+O `.env` é ignorado pelo Git. Nunca envie a URI real para o GitHub.
 
 ## 3. Executar a aplicação
 
-Há duas formas de iniciar a aplicação.
-
-### Opção A: pelo terminal
-
-Use o wrapper incluído no projeto:
-
-**Windows PowerShell:**
-
-```powershell
-.\gradlew.bat bootRun
-```
-
-**Linux/macOS:**
+**Pelo terminal:**
 
 ```bash
-./gradlew bootRun
+./gradlew bootRun        # Linux/macOS
+.\gradlew.bat bootRun    # Windows PowerShell
 ```
 
-Quando a inicialização terminar, a API estará disponível em
-`http://localhost:8080`. Para interromper a aplicação, pressione `Ctrl+C`.
+**Pelo Android Studio / IntelliJ:** abra a pasta do projeto, aguarde o Gradle
+sincronizar e rode a função `main` em `PerceptaApplication.kt`.
 
-### Opção B: pela interface do Android Studio
+A API sobe em `http://localhost:8080`. Para parar, use `Ctrl+C`.
 
-1. Abra o Android Studio e selecione **Open**.
-2. Escolha a pasta clonada do projeto, a que contém `build.gradle.kts`.
-3. Aguarde o Android Studio sincronizar o Gradle e terminar de indexar os
-   arquivos.
-4. Abra `src/main/kotlin/com/example/Percepta/PerceptaApplication.kt`.
-5. Clique no botão verde de execução (triângulo) ao lado da função `main` e
-   selecione **Run 'PerceptaApplicationKt'**.
+## 4. Seed (dados iniciais)
 
-O Android Studio também carregará o mesmo arquivo `.env` ao executar o projeto
-pelo botão verde, portanto não é necessário preencher **Environment variables**
-na configuração de execução.
+Ao iniciar, a aplicação cria automaticamente os catálogos abaixo. Não existe
+comando separado: o `DataSeeder` roda a cada inicialização e só insere o que
+ainda não existe, então pode subir quantas vezes quiser sem duplicar.
 
-## 4. Testar a API com Postman
+| Contextos    | Objetivos          |
+|--------------|--------------------|
+| profissional | confianca          |
+| social       | profissionalismo   |
+| academico    | criatividade       |
 
-Instale o [Postman](https://www.postman.com/downloads/) e mantenha a aplicação
-rodando. Crie uma requisição para cada operação abaixo. Em todas elas, use
-`http://localhost:8080` como endereço base.
+Para conferir no `mongosh`:
 
-### Criar uma tarefa
-
-- Método: `POST`
-- URL: `http://localhost:8080/api/tasks`
-- Em **Body > raw**, selecione **JSON** e informe:
-
-```json
-{
-  "title": "Estudar Spring",
-  "description": "Revisar as anotações básicas"
-}
+```js
+use percepta
+db.contextos.find()
+db.objetivos.find()
 ```
 
-O Postman deve enviar o header `Content-Type: application/json`. A resposta
-esperada é `201 Created`. Guarde o `id` retornado para testar as próximas
-operações.
+## 5. Testar com o Postman
 
-### Listar tarefas
+Mantenha a aplicação rodando e use `http://localhost:8080` como base.
+Exemplo, listar os objetivos:
 
 - Método: `GET`
-- URL: `http://localhost:8080/api/tasks`
-- Resposta esperada: `200 OK`.
+- URL: `http://localhost:8080/api/objetivos`
+- Resposta esperada: `200 OK` com os 3 objetivos do seed
 
-### Buscar uma tarefa
+Todas as rotas, com exemplos de requisição e resposta, estão em
+[`docs.md`](docs.md).
 
-- Método: `GET`
-- URL: `http://localhost:8080/api/tasks/<id>`
-
-Troque `<id>` pelo valor retornado ao criar a tarefa. Para um identificador
-inexistente, a resposta esperada é `404 Not Found`.
-
-### Excluir uma tarefa
-
-- Método: `DELETE`
-- URL: `http://localhost:8080/api/tasks/<id>`
-- Resposta esperada: `204 No Content`.
-
-### Verificar validação
-
-Envie um `POST` sem o campo `title`, usando o mesmo endereço de criação:
-
-```json
-{
-  "description": "Tarefa sem título"
-}
-```
-
-A resposta esperada é `400 Bad Request`, pois `title` é obrigatório.
-
-## 5. Executar os testes automatizados
-
-Os testes unitários podem ser executados sem acessar o MongoDB:
-
-**Windows:**
-
-```powershell
-.\gradlew.bat test
-```
-
-**Linux/macOS:**
+## 6. Testes automatizados
 
 ```bash
-./gradlew test
+./gradlew test        # Linux/macOS
+.\gradlew.bat test    # Windows PowerShell
 ```
 
-Para compilar sem executar a aplicação:
+O teste de contexto sobe a aplicação inteira, então o **MongoDB precisa estar
+rodando** para os testes passarem.
 
-```bash
-./gradlew build
-```
-
-No Windows, use `.\gradlew.bat build`.
+Para só compilar: `./gradlew build`.
 
 ## Estrutura principal
 
 ```text
-src/
-â”œâ”€â”€ main/kotlin/com/example/Percepta/
-â”‚   â”œâ”€â”€ exception/       # Tratamento padronizado de erros
-â”‚   â””â”€â”€ task/
-â”‚       â”œâ”€â”€ controller/  # Endpoints HTTP
-â”‚       â”œâ”€â”€ dto/         # Objetos de entrada e saÃ­da
-â”‚       â”œâ”€â”€ model/       # Documento da tarefa no MongoDB
-â”‚       â”œâ”€â”€ repository/  # PersistÃªncia
-â”‚       â””â”€â”€ service/     # Regras de negÃ³cio
-â””â”€â”€ test/                # Testes automatizados
+src/main/kotlin/com/example/Percepta/
+├── config/       # DataSeeder (carga inicial)
+├── controller/   # Endpoints HTTP
+├── dto/          # Objetos de entrada e saída
+├── exception/    # Erros e tratamento padronizado (404, 400)
+├── model/        # Documentos do MongoDB
+├── repository/   # Acesso ao banco
+└── service/      # Regras de negócio
+src/test/         # Testes automatizados
 ```
 
-Para uma explicação detalhada do fluxo entre as camadas, consulte
-[`docs.md`](docs.md).
+Fluxo básico de uma requisição: `controller` → `service` → `repository` → MongoDB.
+O controller só recebe e responde, o service tem as regras, o repository fala
+com o banco.
