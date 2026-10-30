@@ -39,6 +39,9 @@ out/
 ### Kotlin ###
 .kotlin
 
+### Android Studio ###
+local.properties
+
 ### --- Segurança e Configurações Sensíveis ---
 # NÃO envie senhas, chaves de API ou tokens para o GitHub
 application-*.properties

@@ -1,6 +1,8 @@
 package com.example.Percepta.service
 
 import com.example.Percepta.dto.ObjetivoResponse
+import com.example.Percepta.exception.ObjetivoException.ObjetivoJaExiste
+import com.example.Percepta.exception.ObjetivoException.ObjetivoNaoEncontrado
 import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryObjetivoMongo
 import org.springframework.stereotype.Service
@@ -16,6 +18,11 @@ class ServiceObjetivoImplementation(
             nome = nome,
             codigo = nome.lowercase().trim()
         )
+
+        if(repository.existsByCodigo(objetivo.codigo)) {
+            throw ObjetivoJaExiste(objetivo.codigo)
+        }
+
         val data = repository.save(objetivo)
         return ObjetivoResponse(
             id = data.id,
@@ -32,4 +39,14 @@ class ServiceObjetivoImplementation(
             )
         }
     }
+
+    override fun toListActive(): List<ObjetivoResponse> =
+        repository.findByAtivoTrue().map { it.toResponse() }
+
+    override fun toFindById(id: String): ObjetivoResponse =
+        repository.findById(id)
+            .orElseThrow { ObjetivoNaoEncontrado(id) }
+            .toResponse()
+
+    private fun ObjetivoModel.toResponse() = ObjetivoResponse(id = id, nome = nome)
 }

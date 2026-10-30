@@ -23,6 +23,7 @@ class AnaliseFotoCotroller(
     private val serviceContexto: ServiceContexto,
     private val serviceObjetivo: ServiceObjetivo
 ) {
+    //Todas essas rotas já podem ser apagadas! Vou deixar apenas para consultas caso necessario.
     // Aqui estou criando endpoints para testar os fluxos iniciais.
     // No futuro vamos centralizar as rotas que envolvem a analise aqui
     // A ideia é utilizar um seed para criar os contetos e objetivos por script

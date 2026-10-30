@@ -8,10 +8,23 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
+
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidation(exception: MethodArgumentNotValidException): ApiError {
-        val errors = exception.bindingResult.fieldErrors.map { it.defaultMessage ?: "Invalid value" }
-        return ApiError("Validation failed", errors)
+        val errors = exception.bindingResult.fieldErrors.map { it.defaultMessage ?: "Valor inválido" }
+        return ApiError(message = "Falha na validação", errors = errors)
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(RecursoJaExisteException::class)
+    fun handleJaExiste(exception: RecursoJaExisteException): ApiError {
+        return ApiError(message = exception.message ?: "Recurso já existe")
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(RecursoNaoEncontradoException::class)
+    fun handleNaoEncontrado(exception: RecursoNaoEncontradoException): ApiError {
+        return ApiError(message = exception.message ?: "Recurso não encontrado")
     }
 }
