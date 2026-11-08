@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/analise-foto")
-class AnaliseFotoCotroller(
+class
+AnaliseFotoCotroller(
     private val serviceContexto: ServiceContexto,
     private val serviceObjetivo: ServiceObjetivo
 ) {
