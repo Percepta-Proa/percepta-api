@@ -235,4 +235,5 @@ Todo erro tem o mesmo formato:
 4. Pegue os ids no `GET /api/objetivos` e `GET /api/contextos`
 
 Enquanto a IA real não está ligada, a API responde com uma análise de mentira
-(Stub), no mesmo formato descrito acima.
+(Stub), no mesmo formato descrito acima. Para simular uma foto inutilizável,
+configure `percepta.ia.stub.foto-utilizavel=false` no `.env`; o padrão é `true`.
