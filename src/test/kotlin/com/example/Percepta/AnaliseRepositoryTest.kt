@@ -14,6 +14,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.mongodb.core.mapping.Document
+import java.util.UUID
 
 /**
  * Teste do MODEL da análise.
@@ -26,6 +27,8 @@ import org.springframework.data.mongodb.core.mapping.Document
 class AnaliseRepositoryTest {
 
     private val repository = mock<RepositoryAnaliseMongo>()
+    private val objetivo = ObjetivoModel(nome = "Objetivo", codigo = "objetivo")
+    private val contexto = ContextoModel(nome = "Contexto", codigo = "contexto")
 
     private fun resultadoCompleto() = Resultado(
         resumo = "Pessoa aparenta confiança",
@@ -53,12 +56,15 @@ class AnaliseRepositoryTest {
     @Test
     fun `salva e busca analise por id`() {
         val analise = AnaliseModel(
-            id = "abc123",
+            id = UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+            objetivo = objetivo,
+            contexto = contexto,
             estadoPrincipal = EstadoPrincipal.CONFIANTE,
-            resultado = resultadoCompleto()
+            resultado = resultadoCompleto(),
+            ilustracao = "ilustracao"
         )
         whenever(repository.save(any<AnaliseModel>())).thenReturn(analise)
-        whenever(repository.findById("abc123")).thenReturn(Optional.of(analise))
+        whenever(repository.findById(analise.id!!)).thenReturn(Optional.of(analise))
 
         val salva = repository.save(analise)
         val encontrada = assertNotNull(repository.findById(assertNotNull(salva.id)).orElse(null))
@@ -70,13 +76,16 @@ class AnaliseRepositoryTest {
     @Test
     fun `analise com notas null mantem null`() {
         val analise = AnaliseModel(
-            id = "xyz789",
+            id = UUID.fromString("123e4567-e89b-12d3-a456-426614174001"),
+            objetivo = objetivo,
+            contexto = contexto,
             estadoPrincipal = EstadoPrincipal.OUTRO,
-            resultado = resultadoComNotasNulas()
+            resultado = resultadoComNotasNulas(),
+            ilustracao = "ilustracao"
         )
-        whenever(repository.findById("xyz789")).thenReturn(Optional.of(analise))
+        whenever(repository.findById(analise.id!!)).thenReturn(Optional.of(analise))
 
-        val encontrada = assertNotNull(repository.findById("xyz789").orElse(null))
+        val encontrada = assertNotNull(repository.findById(analise.id).orElse(null))
 
         assertNull(encontrada.resultado.notaGeral)
         assertNull(encontrada.resultado.roupa.nota)
