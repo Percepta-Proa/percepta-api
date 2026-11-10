@@ -3,6 +3,7 @@ package com.example.Percepta.controller
 import com.example.Percepta.dto.CriarUsuarioRequest
 import com.example.Percepta.dto.UsuarioResponse
 import com.example.Percepta.service.ServiceUsuario
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -20,7 +21,7 @@ private val serviceUsuario: ServiceUsuario
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun criarUsuario(
-        @RequestBody request : CriarUsuarioRequest): UsuarioResponse
+        @Valid @RequestBody request : CriarUsuarioRequest): UsuarioResponse
     {
 return serviceUsuario.criarUsuario(request)
     }

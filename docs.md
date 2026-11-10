@@ -66,8 +66,8 @@ O app usa o `id` para enviar a análise e o `nome` para mostrar na tela.
 | `contextoId` | texto  | sim         | `id` de um contexto                         |
 | `foto`       | arquivo| sim         | JPEG, PNG ou WebP, até 5 MB                 |
 
-> Tipos aceitos e tamanho máximo são definidos na validação da foto (task 06).
-> Os valores acima são o padrão proposto.
+> Tipos aceitos e tamanho máximo são definidos na validação da foto.
+> Os valores acima são o padrão da API.
 
 #### 200 OK: foto utilizável
 
