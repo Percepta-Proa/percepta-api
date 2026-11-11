@@ -1,5 +1,8 @@
 package com.example.Percepta.service
 
+import com.example.Percepta.dto.GerarMissoesRequest
+import com.example.Percepta.dto.GerarMissoesResponse
+import com.example.Percepta.dto.MissaoGeradaResponse
 import com.example.Percepta.dto.EstadoPrincipal
 import com.example.Percepta.dto.NotasPostura
 import com.example.Percepta.dto.NotasRoupa
@@ -56,4 +59,22 @@ class ClienteIaStub(
                 situacaoObjetivo = null
             )
         }
+
+    override fun gerarMissoes(request: GerarMissoesRequest): GerarMissoesResponse =
+        GerarMissoesResponse(
+            missoes = listOf(
+                MissaoGeradaResponse(
+                    titulo = "Pratique o contato visual",
+                    texto = "Durante uma conversa, procure manter contato visual de maneira natural."
+                ),
+                MissaoGeradaResponse(
+                    titulo = "Melhore sua postura",
+                    texto = "Mantenha os ombros relaxados durante a apresentação e peito aberto."
+                ),
+                MissaoGeradaResponse(
+                    titulo = "Controle o ritmo da fala",
+                    texto = "Pratique pequenas pausas enquanto fala."
+                )
+            )
+        )
 }
