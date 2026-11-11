@@ -1,12 +1,12 @@
-package com.example.Percepta.task.service
+package com.example.Percepta.service
 
-import com.example.Percepta.task.dto.GerarMissoesRequest
-import com.example.Percepta.task.dto.NotasAnalise
-import com.mongodb.assertions.Assertions.assertTrue
+import com.example.Percepta.dto.GerarMissoesRequest
+import com.example.Percepta.dto.NotasAnalise
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
-class ClienteIaStubTest {
+class ClienteIaMissoesStubTest {
 
     @Test
     fun deveGerarTresMissoes() {
@@ -24,7 +24,7 @@ class ClienteIaStubTest {
             pistas = listOf("Pista 1", "Pista 2"),
             feedback = "Feedback"
         )
-        val clienteIa = ClienteIaStub()
+        val clienteIa = ClienteIaStub(fotoUtilizavel = true)
         val resultado = clienteIa.gerarMissoes(entrada)
         assertEquals(3, resultado.missoes.size)
         resultado.missoes.forEach { missao ->

@@ -1,4 +1,4 @@
-package com.example.Percepta.task.model
+package com.example.Percepta.model
 
 enum class EstadoMissao {
     PENDENTE,

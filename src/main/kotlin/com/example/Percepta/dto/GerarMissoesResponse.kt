@@ -1,4 +1,4 @@
-package com.example.Percepta.task.dto
+package com.example.Percepta.dto
 
 data class MissaoGeradaResponse(
     val titulo: String,
