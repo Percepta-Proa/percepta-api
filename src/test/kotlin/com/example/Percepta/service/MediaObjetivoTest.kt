@@ -1,5 +1,6 @@
 package com.example.Percepta.service
 
+import com.example.Percepta.dto.EstadoPrincipal
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -26,5 +27,29 @@ class MediaObjetivoTest {
 
         assertNull(medias.roupa)
         assertNull(medias.postura)
+    }
+
+    @Test
+    fun `retorna o estado com maior media quando atinge 41`() {
+        assertEquals(
+            EstadoPrincipal.PROFISSIONALISMO,
+            calcularEstadoPrincipal(
+                mediaConfianca = 40.0,
+                mediaProfissionalismo = 41.0,
+                mediaCriatividade = null
+            )
+        )
+    }
+
+    @Test
+    fun `retorna outro para media abaixo de 41 ou empate`() {
+        assertEquals(
+            EstadoPrincipal.OUTRO,
+            calcularEstadoPrincipal(40.0, 30.0, null)
+        )
+        assertEquals(
+            EstadoPrincipal.OUTRO,
+            calcularEstadoPrincipal(60.0, 60.0, 20.0)
+        )
     }
 }
