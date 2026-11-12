@@ -54,6 +54,25 @@ class MediaObjetivoTest {
     }
 
     @Test
+    fun `retorna null para as duas dimensoes quando todas as medias sao null`() {
+        assertEquals(
+            SituacaoObjetivo(roupa = null, postura = null),
+            calcularSituacaoObjetivo(MediasObjetivo(roupa = null, postura = null))
+        )
+    }
+
+    @Test
+    fun `classifica roupa como perto e postura como longe`() {
+        assertEquals(
+            SituacaoObjetivo(
+                roupa = SituacaoDimensao.PERTO,
+                postura = SituacaoDimensao.LONGE
+            ),
+            calcularSituacaoObjetivo(MediasObjetivo(roupa = 20.0, postura = 80.0))
+        )
+    }
+
+    @Test
     fun `retorna o estado com maior media quando atinge 41`() {
         assertEquals(
             EstadoPrincipal.PROFISSIONALISMO,
@@ -66,11 +85,17 @@ class MediaObjetivoTest {
     }
 
     @Test
-    fun `retorna outro para media abaixo de 41 ou empate`() {
-        assertEquals(
-            EstadoPrincipal.OUTRO,
-            calcularEstadoPrincipal(40.0, 30.0, null)
-        )
+    fun `retorna outro quando todas as medias do estado sao null`() {
+        assertEquals(EstadoPrincipal.OUTRO, calcularEstadoPrincipal(null, null, null))
+    }
+
+    @Test
+    fun `retorna outro quando a maior media fica abaixo do minimo de 41`() {
+        assertEquals(EstadoPrincipal.OUTRO, calcularEstadoPrincipal(40.0, 30.0, null))
+    }
+
+    @Test
+    fun `retorna outro quando ha empate na maior media`() {
         assertEquals(
             EstadoPrincipal.OUTRO,
             calcularEstadoPrincipal(60.0, 60.0, 20.0)
