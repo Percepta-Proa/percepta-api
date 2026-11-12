@@ -1,6 +1,8 @@
 package com.example.Percepta.service
 
 import com.example.Percepta.dto.EstadoPrincipal
+import com.example.Percepta.dto.SituacaoDimensao
+import com.example.Percepta.dto.SituacaoObjetivo
 
 data class MediasObjetivo(
     val roupa: Double?,
@@ -13,6 +15,19 @@ fun calcularMediasObjetivo(
 ): MediasObjetivo = MediasObjetivo(
     roupa = notasRoupa.mediaIgnorandoNulos(),
     postura = notasPostura.mediaIgnorandoNulos()
+)
+
+fun calcularSituacaoDimensao(media: Double?): SituacaoDimensao? = media?.let {
+    when {
+        it <= 33 -> SituacaoDimensao.PERTO
+        it <= 66 -> SituacaoDimensao.A_CAMINHO
+        else -> SituacaoDimensao.LONGE
+    }
+}
+
+fun calcularSituacaoObjetivo(medias: MediasObjetivo): SituacaoObjetivo = SituacaoObjetivo(
+    roupa = calcularSituacaoDimensao(medias.roupa),
+    postura = calcularSituacaoDimensao(medias.postura)
 )
 
 private fun Iterable<Int?>.mediaIgnorandoNulos(): Double? {

@@ -1,6 +1,8 @@
 package com.example.Percepta.service
 
 import com.example.Percepta.dto.EstadoPrincipal
+import com.example.Percepta.dto.SituacaoDimensao
+import com.example.Percepta.dto.SituacaoObjetivo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -27,6 +29,28 @@ class MediaObjetivoTest {
 
         assertNull(medias.roupa)
         assertNull(medias.postura)
+    }
+
+    @Test
+    fun `classifica a situacao da dimensao pelos limites definidos`() {
+        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(0.0))
+        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(33.0))
+        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(33.1))
+        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(66.0))
+        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(66.1))
+        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(100.0))
+        assertNull(calcularSituacaoDimensao(null))
+    }
+
+    @Test
+    fun `calcula situacao do objetivo para roupa e postura`() {
+        assertEquals(
+            SituacaoObjetivo(
+                roupa = SituacaoDimensao.PERTO,
+                postura = null
+            ),
+            calcularSituacaoObjetivo(MediasObjetivo(roupa = 20.0, postura = null))
+        )
     }
 
     @Test
