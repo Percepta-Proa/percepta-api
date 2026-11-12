@@ -1,6 +1,8 @@
 package com.example.Percepta.service
 
 import com.example.Percepta.dto.EstadoPrincipal
+import com.example.Percepta.dto.NotasPostura
+import com.example.Percepta.dto.NotasRoupa
 import com.example.Percepta.dto.SituacaoDimensao
 import com.example.Percepta.dto.SituacaoObjetivo
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -29,6 +31,34 @@ class MediaObjetivoTest {
 
         assertNull(medias.roupa)
         assertNull(medias.postura)
+    }
+
+    @Test
+    fun `extrai as notas correspondentes ao codigo do objetivo`() {
+        val roupa = NotasRoupa(
+            confianca = 70,
+            profissionalismo = 60,
+            criatividade = 50,
+            versatilidade = 40
+        )
+        val postura = NotasPostura(confianca = 30, profissionalismo = 20, criatividade = 10)
+
+        assertEquals(MediasObjetivo(70.0, 30.0), extrairNotasObjetivo("confianca", roupa, postura))
+        assertEquals(MediasObjetivo(60.0, 20.0), extrairNotasObjetivo("profissionalismo", roupa, postura))
+        assertEquals(MediasObjetivo(50.0, 10.0), extrairNotasObjetivo("criatividade", roupa, postura))
+    }
+
+    @Test
+    fun `informa claramente quando o codigo do objetivo e desconhecido`() {
+        val erro = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            extrairNotasObjetivo("objetivo-inexistente", null, null)
+        }
+
+        assertEquals(
+            "Código de objetivo desconhecido: 'objetivo-inexistente'. " +
+                "Valores aceitos: confianca, profissionalismo, criatividade.",
+            erro.message
+        )
     }
 
     @Test
