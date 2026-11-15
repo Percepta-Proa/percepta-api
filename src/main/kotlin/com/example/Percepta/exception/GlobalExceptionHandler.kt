@@ -3,6 +3,9 @@ package com.example.Percepta.exception
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.HttpMediaTypeNotSupportedException
+import org.springframework.web.bind.MissingServletRequestParameterException
+import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -12,22 +15,27 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException
 class GlobalExceptionHandler {
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(IllegalArgumentException::class)
-    fun handleArgumentoInvalido(exception: IllegalArgumentException): ApiError {
-        return ApiError(message = exception.message ?: "Dados inválidos")
-    }
-
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleJsonInvalido(exception: HttpMessageNotReadableException): ApiError {
-        return ApiError(message = "Corpo da requisição inválido")
-    }
-
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun handleValidation(exception: MethodArgumentNotValidException): ApiError {
-        val errors = exception.bindingResult.fieldErrors.map { it.defaultMessage ?: "Valor inválido" }
-        return ApiError(message = "Falha na validação", errors = errors)
+    @ExceptionHandler(
+        IllegalArgumentException::class,
+        HttpMessageNotReadableException::class,
+        MethodArgumentNotValidException::class,
+        MissingServletRequestParameterException::class,
+        MissingServletRequestPartException::class
+    )
+    fun handleArgumentoInvalido(exception: Exception): ApiError {
+        val errors = if (exception is MethodArgumentNotValidException) {
+            exception.bindingResult.fieldErrors.map { it.defaultMessage ?: "Valor inválido" }
+        } else {
+            emptyList()
+        }
+        val message = when (exception) {
+            is MethodArgumentNotValidException -> "Falha na validação"
+            is HttpMessageNotReadableException -> "Corpo da requisição inválido"
+            is MissingServletRequestParameterException -> "Parâmetro obrigatório ausente: ${exception.parameterName}"
+            is MissingServletRequestPartException -> "Parte obrigatória ausente: ${exception.requestPartName}"
+            else -> exception.message ?: "Dados inválidos"
+        }
+        return ApiError(message = message, errors = errors)
     }
 
     @ResponseStatus(HttpStatus.CONFLICT)
@@ -49,8 +57,20 @@ class GlobalExceptionHandler {
     }
 
     @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-    @ExceptionHandler(TipoFotoNaoSuportadoException::class)
-    fun handleTipoFotoNaoSuportado(exception: TipoFotoNaoSuportadoException): ApiError {
+    @ExceptionHandler(TipoFotoNaoSuportadoException::class, HttpMediaTypeNotSupportedException::class)
+    fun handleTipoFotoNaoSuportado(exception: Exception): ApiError {
         return ApiError(message = exception.message ?: "Tipo de foto não aceito")
+    }
+
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    @ExceptionHandler(FalhaAnaliseIaException::class)
+    fun handleFalhaAnaliseIa(exception: FalhaAnaliseIaException): ApiError {
+        return ApiError(message = exception.message ?: "A IA não conseguiu processar a análise")
+    }
+
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    @ExceptionHandler(IaIndisponivelException::class)
+    fun handleIaIndisponivel(exception: IaIndisponivelException): ApiError {
+        return ApiError(message = exception.message ?: "A IA está indisponível no momento")
     }
 }
