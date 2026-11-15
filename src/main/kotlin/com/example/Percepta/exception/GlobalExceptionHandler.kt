@@ -6,6 +6,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -39,5 +40,17 @@ class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException::class)
     fun handleNaoEncontrado(exception: RecursoNaoEncontradoException): ApiError {
         return ApiError(message = exception.message ?: "Recurso não encontrado")
+    }
+
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    @ExceptionHandler(FotoMuitoGrandeException::class, MaxUploadSizeExceededException::class)
+    fun handleFotoMuitoGrande(exception: Exception): ApiError {
+        return ApiError(message = exception.message ?: "A foto excede o limite permitido")
+    }
+
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    @ExceptionHandler(TipoFotoNaoSuportadoException::class)
+    fun handleTipoFotoNaoSuportado(exception: TipoFotoNaoSuportadoException): ApiError {
+        return ApiError(message = exception.message ?: "Tipo de foto não aceito")
     }
 }

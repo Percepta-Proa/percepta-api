@@ -1,5 +1,6 @@
 package com.example.Percepta.model
 
+import com.example.Percepta.dto.RespostaIa
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
 import java.time.Instant
@@ -11,10 +12,11 @@ data class AnaliseModel(
     val id: UUID? = null,
     val objetivo: ObjetivoModel,
     val contexto: ContextoModel,
-    val resultado: Resultado,
-    val ilustracao: String,
-    val estadoPrincipal: EstadoPrincipal,
+    val resultado: Resultado? = null,
+    val ilustracao: String? = null,
+    val estadoPrincipal: EstadoPrincipal? = null,
     val analiseOrigemId: UUID? = null,
-    val criadaEm: Instant = Instant.now()
+    val criadaEm: Instant = Instant.now(),
+    val respostaIa: RespostaIa? = null
 
 )
