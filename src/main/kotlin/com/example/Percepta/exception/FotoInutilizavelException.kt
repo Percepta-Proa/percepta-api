@@ -1,4 +1,5 @@
 package com.example.Percepta.exception
 
-class FotoInutilizavelException {
-}
+
+class FotoInutilizavelException(message: String) :
+    RuntimeException(message)

@@ -20,6 +20,8 @@ class ClienteIaMissoesStubTest {
                 versatilidade = 5,
                 ),
             situacaoDoObjetivo = "Situação do objetivo",
+            recomendacoes1 = "Roupa: ${resposta.situacaoObjetivo?.roupa}," +
+                    " Postura: ${resposta.situacaoObjetivo?.postura}",
             recomendacoes = listOf("Recomendação 1", "Recomendação 2"),
             pistas = listOf("Pista 1", "Pista 2"),
             feedback = "Feedback"
