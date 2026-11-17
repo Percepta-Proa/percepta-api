@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document
 data class Missao(
     @Id
     val id: String? = null,
+    val analiseId: String,
     val titulo: String,
     val descricao: String,
     val estado: EstadoMissao = EstadoMissao.PENDENTE,
