@@ -25,5 +25,4 @@ private val serviceUsuario: ServiceUsuario
     {
 return serviceUsuario.criarUsuario(request)
     }
-
 }
