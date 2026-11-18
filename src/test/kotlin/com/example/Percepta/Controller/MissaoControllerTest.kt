@@ -1,0 +1,57 @@
+package com.example.Percepta.controller
+
+import com.example.Percepta.dto.MissaoResponse
+import com.example.Percepta.exception.GlobalExceptionHandler
+import com.example.Percepta.exception.RecursoNaoEncontradoException
+import com.example.Percepta.model.EstadoMissao
+import com.example.Percepta.service.MissaoService
+import org.junit.jupiter.api.Test
+import org.mockito.Mockito
+import org.mockito.Mockito.mock
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+
+class MissaoControllerTest {
+
+    // Service FALSO: aqui não testamos a regra, só a rota HTTP.
+    private val service: MissaoService = mock(MissaoService::class.java)
+
+    // "Cliente HTTP de mentira": simula requisições sem subir o servidor.
+    private val mockMvc = MockMvcBuilders
+        .standaloneSetup(MissaoController(service))
+        .setControllerAdvice(GlobalExceptionHandler())
+        .build()
+
+    @Test
+    fun `PATCH concluir devolve 200 com a missao atualizada`() {
+        // PREPARAR
+        val resposta = MissaoResponse(
+            id = "1",
+            titulo = "Teste",
+            descricao = "Descrição",
+            estado = EstadoMissao.CONCLUIDA,
+            concluidaEm = "2026-11-16T14:30:00Z"
+        )
+        Mockito.`when`(service.concluir("1")).thenReturn(resposta)
+
+        // EXECUTAR + CONFERIR
+        mockMvc.perform(patch("/api/missoes/1/concluir"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.id").value("1"))
+            .andExpect(jsonPath("$.estado").value("CONCLUIDA"))
+    }
+
+    @Test
+    fun `PATCH concluir com id inexistente devolve 404`() {
+        // PREPARAR: o service "grita" a exception
+        Mockito.`when`(service.concluir("x"))
+            .thenThrow(RecursoNaoEncontradoException("Missão x não encontrada"))
+
+        // EXECUTAR + CONFERIR
+        mockMvc.perform(patch("/api/missoes/x/concluir"))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.message").value("Missão x não encontrada"))
+    }
+}
