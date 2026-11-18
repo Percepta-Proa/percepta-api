@@ -4,6 +4,7 @@ import com.example.Percepta.model.EstadoMissao
 
 data class MissaoResponse(
     val id: String,
+    val analiseId: String,
     val titulo: String,
     val descricao: String,
     val orientacaoPratica: String,

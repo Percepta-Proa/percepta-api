@@ -71,6 +71,7 @@ class MissaoController(
             id = missao.id,
             analiseId = missao.analiseId,
             titulo = missao.titulo,
+            estado = missao.estado,
             descricao = missao.descricao,
             orientacaoPratica = missao.orientacaoPratica,
             concluida = missao.concluidaEm != null,
