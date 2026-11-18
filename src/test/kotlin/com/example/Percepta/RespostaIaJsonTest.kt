@@ -15,6 +15,42 @@ class RespostaIaJsonTest {
     private val parser = RespostaIaParser(mapper)
 
     @Test
+    fun `processa exemplo valido`() {
+        val resposta = parser.parse(exemplo("valido.json"))
+
+        assertEquals(true, resposta.fotoUtilizavel)
+        assertEquals(72, resposta.compatibilidade)
+    }
+
+    @Test
+    fun `processa exemplo de foto inutilizavel sem exigir os demais campos`() {
+        val resposta = parser.parse(exemplo("foto-inutilizavel.json"))
+
+        assertEquals(false, resposta.fotoUtilizavel)
+    }
+
+    @Test
+    fun `rejeita exemplo com nota 150`() {
+        assertFailsWith<RespostaIaInvalidaException> {
+            parser.parse(exemplo("nota-150.json"))
+        }
+    }
+
+    @Test
+    fun `rejeita exemplo com enum desconhecido`() {
+        assertFailsWith<RespostaIaInvalidaException> {
+            parser.parse(exemplo("enum-desconhecido.json"))
+        }
+    }
+
+    @Test
+    fun `rejeita exemplo com json cortado`() {
+        assertFailsWith<RespostaIaInvalidaException> {
+            parser.parse(exemplo("json-cortado.json"))
+        }
+    }
+
+    @Test
     fun `desserializa compatibilidade_contexto_alvo como compatibilidade`() {
         val json = """
             {
@@ -118,4 +154,9 @@ class RespostaIaJsonTest {
 
         assertFailsWith<RespostaIaInvalidaException> { parser.parse(json) }
     }
+
+    private fun exemplo(nome: String): String =
+        requireNotNull(javaClass.getResource("/respostas-ia/$nome")) {
+            "Arquivo de exemplo não encontrado: $nome"
+        }.readText()
 }

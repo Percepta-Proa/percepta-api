@@ -1,0 +1,15 @@
+{
+  "foto_utilizavel": true,
+  "roupa": {
+    "confianca": 78,
+    "profissionalismo": 64,
+    "criatividade": 85,
+    "versatilidade": 70
+  },
+  "postura": {
+    "confianca": 55,
+    "profissionalismo": 60,
+    "criatividade": null
+  },
+  "estado_principal": "OBJETIVO_INEXISTENTE"
+}
