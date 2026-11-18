@@ -1,5 +1,6 @@
 package com.example.Percepta.dto
 
+import com.example.Percepta.exception.FalhaAnaliseIaException
 import com.example.Percepta.util.MarkdownSanitizer
 import com.fasterxml.jackson.annotation.JsonAlias
 import io.swagger.v3.oas.annotations.media.Schema
@@ -11,27 +12,58 @@ data class RespostaIa(
     val fotoUtilizavel: Boolean,
     @field:Schema(description = "Motivo da inutilização da foto, se aplicável", nullable = true)
     @param:JsonAlias("motivo_se_nao")
-    val motivoSeNao: String?,
+    val motivoSeNao: String? = null,
     @field:Schema(description = "Notas da roupa", nullable = true)
-    val roupa: NotasRoupa?,
+    val roupa: NotasRoupa? = null,
     @field:Schema(description = "Notas da postura", nullable = true)
-    val postura: NotasPostura?,
+    val postura: NotasPostura? = null,
     @field:Schema(description = "Compatibilidade com o contexto, de 0 a 100", minimum = "0", maximum = "100", nullable = true)
     @param:JsonAlias("compatibilidade_contexto_alvo")
-    val compatibilidade: Int?,
+    val compatibilidade: Int? = null,
     @field:Schema(description = "Feedback curto em português do Brasil", nullable = true)
-    val feedback: String?,
+    val feedback: String? = null,
     @field:Schema(description = "Objetivo com maior média entre roupa e postura, ou OUTRO")
     @param:JsonAlias("estado_principal")
-    val estadoPrincipal: EstadoPrincipal,
+    val estadoPrincipal: EstadoPrincipal = EstadoPrincipal.OUTRO,
     @field:Schema(description = "Situação da roupa e postura em relação ao objetivo", nullable = true)
     @param:JsonAlias("situacao_objetivo")
-    val situacaoObjetivo: SituacaoObjetivo?
+    val situacaoObjetivo: SituacaoObjetivo? = null
 ) {
+    fun validate(): RespostaIa {
+        if (!fotoUtilizavel) return this
+
+        val notasRoupa = roupa
+            ?: throw FalhaAnaliseIaException("A resposta da IA não contém o bloco roupa")
+        val notasPostura = postura
+            ?: throw FalhaAnaliseIaException("A resposta da IA não contém o bloco postura")
+
+        validarNota("roupa.confianca", notasRoupa.confianca)
+        validarNota("roupa.profissionalismo", notasRoupa.profissionalismo)
+        validarNota("roupa.criatividade", notasRoupa.criatividade)
+        validarNota("roupa.versatilidade", notasRoupa.versatilidade)
+        validarNota("postura.confianca", notasPostura.confianca)
+        validarNota("postura.profissionalismo", notasPostura.profissionalismo)
+        validarNota("postura.criatividade", notasPostura.criatividade)
+        validarNota("compatibilidade", compatibilidade)
+
+        return this
+    }
+
     fun sanitized(): RespostaIa = copy(
         motivoSeNao = MarkdownSanitizer.sanitize(motivoSeNao),
         feedback = MarkdownSanitizer.sanitize(feedback)
     )
+
+    private fun validarNota(campo: String, nota: Int?) {
+        if (nota != null && nota !in NOTA_MINIMA..NOTA_MAXIMA) {
+            throw FalhaAnaliseIaException("A nota '$campo' deve estar entre $NOTA_MINIMA e $NOTA_MAXIMA ou ser null")
+        }
+    }
+
+    private companion object {
+        const val NOTA_MINIMA = 0
+        const val NOTA_MAXIMA = 100
+    }
 }
 
 @Schema(name = "NotasRoupa", description = "Notas da roupa, de 0 a 100; valores nulos indicam informação insuficiente")
