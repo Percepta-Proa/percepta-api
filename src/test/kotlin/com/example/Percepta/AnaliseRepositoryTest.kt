@@ -87,9 +87,9 @@ class AnaliseRepositoryTest {
 
         val encontrada = assertNotNull(repository.findById(analise.id).orElse(null))
 
-        assertNull(encontrada.resultado.notaGeral)
-        assertNull(encontrada.resultado.roupa.nota)
-        assertNull(encontrada.resultado.postura.nota)
+        assertNull(assertNotNull(encontrada.resultado).notaGeral)
+        assertNull(assertNotNull(encontrada.resultado).roupa.nota)
+        assertNull(assertNotNull(encontrada.resultado).postura.nota)
         assertEquals(EstadoPrincipal.OUTRO, encontrada.estadoPrincipal)
     }
 
