@@ -1,25 +1,31 @@
 package com.example.Percepta.dto
 
 import com.example.Percepta.util.MarkdownSanitizer
+import com.fasterxml.jackson.annotation.JsonAlias
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(name = "RespostaIa", description = "Resultado retornado pelo serviço de análise de imagem")
 data class RespostaIa(
     @field:Schema(description = "Indica se a foto pôde ser avaliada", example = "true")
+    @param:JsonAlias("foto_utilizavel")
     val fotoUtilizavel: Boolean,
     @field:Schema(description = "Motivo da inutilização da foto, se aplicável", nullable = true)
+    @param:JsonAlias("motivo_se_nao")
     val motivoSeNao: String?,
     @field:Schema(description = "Notas da roupa", nullable = true)
     val roupa: NotasRoupa?,
     @field:Schema(description = "Notas da postura", nullable = true)
     val postura: NotasPostura?,
     @field:Schema(description = "Compatibilidade com o contexto, de 0 a 100", minimum = "0", maximum = "100", nullable = true)
+    @param:JsonAlias("compatibilidade_contexto_alvo")
     val compatibilidade: Int?,
     @field:Schema(description = "Feedback curto em português do Brasil", nullable = true)
     val feedback: String?,
     @field:Schema(description = "Objetivo com maior média entre roupa e postura, ou OUTRO")
+    @param:JsonAlias("estado_principal")
     val estadoPrincipal: EstadoPrincipal,
     @field:Schema(description = "Situação da roupa e postura em relação ao objetivo", nullable = true)
+    @param:JsonAlias("situacao_objetivo")
     val situacaoObjetivo: SituacaoObjetivo?
 ) {
     fun sanitized(): RespostaIa = copy(
