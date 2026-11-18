@@ -2,6 +2,8 @@ package com.example.Percepta.service
 
 import com.example.Percepta.dto.EstadoPrincipal
 import com.example.Percepta.dto.SituacaoDimensao
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -10,11 +12,16 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ClienteIaStubTest {
+    private val objectMapper = JsonMapper.builder()
+        .addModule(KotlinModule.Builder().build())
+        .build()
+    private val parser = RespostaIaParser(objectMapper)
 
     @Test
     fun `analisar retorna resposta completa para foto utilizavel`() {
-        val resposta = ClienteIaStub(fotoUtilizavel = true)
+        val json = ClienteIaStub(fotoUtilizavel = true, objectMapper = objectMapper)
             .analisar(byteArrayOf(1), "image/jpeg", "profissional", "confianca")
+        val resposta = parser.parse(json)
 
         assertTrue(resposta.fotoUtilizavel)
         assertNull(resposta.motivoSeNao)
@@ -26,14 +33,14 @@ class ClienteIaStubTest {
         assertEquals(SituacaoDimensao.PERTO, resposta.situacaoObjetivo?.roupa)
         assertEquals(SituacaoDimensao.A_CAMINHO, resposta.situacaoObjetivo?.postura)
         assertNotNull(resposta.feedback)
-        assertFalse(resposta.feedback!!.startsWith("```"))
-        assertFalse(resposta.feedback!!.contains("```"))
+        assertFalse(resposta.feedback.orEmpty().contains("```"))
     }
 
     @Test
     fun `analisar retorna resposta completa para foto inutilizavel`() {
-        val resposta = ClienteIaStub(fotoUtilizavel = false)
+        val json = ClienteIaStub(fotoUtilizavel = false, objectMapper = objectMapper)
             .analisar(byteArrayOf(1), "image/jpeg", "profissional", "confianca")
+        val resposta = parser.parse(json)
 
         assertFalse(resposta.fotoUtilizavel)
         assertNotNull(resposta.motivoSeNao)
@@ -43,8 +50,6 @@ class ClienteIaStubTest {
         assertNull(resposta.feedback)
         assertEquals(EstadoPrincipal.OUTRO, resposta.estadoPrincipal)
         assertNull(resposta.situacaoObjetivo)
-        assertNotNull(resposta.motivoSeNao)
-        assertFalse(resposta.motivoSeNao!!.startsWith("```"))
-        assertFalse(resposta.motivoSeNao!!.contains("```"))
+        assertFalse(resposta.motivoSeNao.orEmpty().contains("```"))
     }
 }

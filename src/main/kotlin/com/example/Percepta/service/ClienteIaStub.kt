@@ -6,14 +6,15 @@ import com.example.Percepta.dto.NotasRoupa
 import com.example.Percepta.dto.RespostaIa
 import com.example.Percepta.dto.SituacaoObjetivo
 import com.example.Percepta.dto.SituacaoDimensao
-import com.example.Percepta.util.MarkdownSanitizer
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import tools.jackson.databind.ObjectMapper
 
 @Service
 class ClienteIaStub(
     @Value("\${percepta.ia.stub.foto-utilizavel:true}")
-    private val fotoUtilizavel: Boolean
+    private val fotoUtilizavel: Boolean,
+    private val objectMapper: ObjectMapper
 ) : ClienteIa {
 
     override fun analisar(
@@ -21,8 +22,8 @@ class ClienteIaStub(
         tipoFoto: String,
         contextoAlvo: String,
         objetivoAlvo: String
-    ): RespostaIa =
-        if (fotoUtilizavel) {
+    ): String {
+        val resposta = if (fotoUtilizavel) {
             RespostaIa(
                 fotoUtilizavel = true,
                 motivoSeNao = null,
@@ -38,9 +39,7 @@ class ClienteIaStub(
                     criatividade = null
                 ),
                 compatibilidade = 72,
-                feedback = MarkdownSanitizer.sanitize(
-                    "```json\n{\"feedback\":\"Sua roupa já está perto do objetivo. A postura pode ficar mais aberta.\"}\n```"
-                ),
+                feedback = "Sua roupa já está perto do objetivo. A postura pode ficar mais aberta.",
                 estadoPrincipal = EstadoPrincipal.CONFIANCA,
                 situacaoObjetivo = SituacaoObjetivo(
                     roupa = SituacaoDimensao.PERTO,
@@ -50,9 +49,7 @@ class ClienteIaStub(
         } else {
             RespostaIa(
                 fotoUtilizavel = false,
-                motivoSeNao = MarkdownSanitizer.sanitize(
-                    "```text\nA foto está muito escura para avaliar a roupa e a postura.\n```"
-                ),
+                motivoSeNao = "A foto está muito escura para avaliar a roupa e a postura.",
                 roupa = null,
                 postura = null,
                 compatibilidade = null,
@@ -61,4 +58,7 @@ class ClienteIaStub(
                 situacaoObjetivo = null
             )
         }
+
+        return "```json\n${objectMapper.writeValueAsString(resposta)}\n```"
+    }
 }

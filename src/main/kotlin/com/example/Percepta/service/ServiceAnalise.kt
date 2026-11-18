@@ -18,7 +18,8 @@ class ServiceAnalise(
     private val repositoryAnalise: RepositoryAnaliseMongo,
     private val repositoryObjetivo: RepositoryObjetivoMongo,
     private val repositoryContexto: RepositoryContextoMongo,
-    private val clienteIa: ClienteIa
+    private val clienteIa: ClienteIa,
+    private val respostaIaParser: RespostaIaParser
 ) {
     fun criar(objetivoId: String?, contextoId: String?, foto: MultipartFile?): AnaliseResponse {
         require(!objetivoId.isNullOrBlank()) { "Campo objetivoId é obrigatório" }
@@ -41,12 +42,14 @@ class ServiceAnalise(
         val contexto = repositoryContexto.findById(contextoId)
             .orElseThrow { ContextoNaoEncontrado(contextoId) }
 
-        val respostaIa = clienteIa.analisar(
-            foto = foto.bytes,
-            tipoFoto = tipoFoto,
-            contextoAlvo = contexto.nome,
-            objetivoAlvo = objetivo.nome
-        ).validate().sanitized()
+        val respostaIa = respostaIaParser.parse(
+            clienteIa.analisar(
+                foto = foto.bytes,
+                tipoFoto = tipoFoto,
+                contextoAlvo = contexto.nome,
+                objetivoAlvo = objetivo.nome
+            )
+        )
         val analiseSalva = repositoryAnalise.save(
             AnaliseModel(
                 id = UUID.randomUUID(),

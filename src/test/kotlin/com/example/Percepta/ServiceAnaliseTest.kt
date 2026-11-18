@@ -12,6 +12,7 @@ import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryContextoMongo
 import com.example.Percepta.repository.RepositoryObjetivoMongo
 import com.example.Percepta.service.ClienteIa
+import com.example.Percepta.service.RespostaIaParser
 import com.example.Percepta.service.ServiceAnalise
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -20,6 +21,8 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.mock.web.MockMultipartFile
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinModule
 import java.util.Optional
 
 class ServiceAnaliseTest {
@@ -27,11 +30,15 @@ class ServiceAnaliseTest {
     private val repositoryObjetivo = org.mockito.kotlin.mock<RepositoryObjetivoMongo>()
     private val repositoryContexto = org.mockito.kotlin.mock<RepositoryContextoMongo>()
     private val clienteIa = org.mockito.kotlin.mock<ClienteIa>()
+    private val objectMapper = JsonMapper.builder()
+        .addModule(KotlinModule.Builder().build())
+        .build()
     private val service = ServiceAnalise(
         repositoryAnalise,
         repositoryObjetivo,
         repositoryContexto,
-        clienteIa
+        clienteIa,
+        RespostaIaParser(objectMapper)
     )
     private val objetivo = ObjetivoModel(id = "objetivo-1", nome = "Trabalho", codigo = "trabalho")
     private val contexto = ContextoModel(id = "contexto-1", nome = "Entrevista", codigo = "entrevista")
@@ -53,7 +60,7 @@ class ServiceAnaliseTest {
         whenever(repositoryObjetivo.findById(objetivo.id)).thenReturn(Optional.of(objetivo))
         whenever(repositoryContexto.findById(contexto.id)).thenReturn(Optional.of(contexto))
         whenever(clienteIa.analisar(fotoBytes, "image/jpeg", contexto.nome, objetivo.nome))
-            .thenReturn(resultadoIa)
+            .thenReturn(objectMapper.writeValueAsString(resultadoIa))
         whenever(repositoryAnalise.save(any())).thenAnswer { invocation ->
             invocation.getArgument(0)
         }

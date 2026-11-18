@@ -1,6 +1,6 @@
 package com.example.Percepta.dto
 
-import com.example.Percepta.exception.FalhaAnaliseIaException
+import com.example.Percepta.exception.RespostaIaInvalidaException
 import com.example.Percepta.util.MarkdownSanitizer
 import com.fasterxml.jackson.annotation.JsonAlias
 import io.swagger.v3.oas.annotations.media.Schema
@@ -33,9 +33,9 @@ data class RespostaIa(
         if (!fotoUtilizavel) return this
 
         val notasRoupa = roupa
-            ?: throw FalhaAnaliseIaException("A resposta da IA não contém o bloco roupa")
+            ?: throw RespostaIaInvalidaException("A resposta da IA não contém o bloco roupa")
         val notasPostura = postura
-            ?: throw FalhaAnaliseIaException("A resposta da IA não contém o bloco postura")
+            ?: throw RespostaIaInvalidaException("A resposta da IA não contém o bloco postura")
 
         validarNota("roupa.confianca", notasRoupa.confianca)
         validarNota("roupa.profissionalismo", notasRoupa.profissionalismo)
@@ -56,7 +56,9 @@ data class RespostaIa(
 
     private fun validarNota(campo: String, nota: Int?) {
         if (nota != null && nota !in NOTA_MINIMA..NOTA_MAXIMA) {
-            throw FalhaAnaliseIaException("A nota '$campo' deve estar entre $NOTA_MINIMA e $NOTA_MAXIMA ou ser null")
+            throw RespostaIaInvalidaException(
+                "A nota '$campo' deve estar entre $NOTA_MINIMA e $NOTA_MAXIMA ou ser null"
+            )
         }
     }
 

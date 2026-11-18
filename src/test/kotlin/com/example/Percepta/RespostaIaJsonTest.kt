@@ -1,7 +1,7 @@
 package com.example.Percepta
 
-import com.example.Percepta.dto.RespostaIa
-import com.example.Percepta.exception.FalhaAnaliseIaException
+import com.example.Percepta.exception.RespostaIaInvalidaException
+import com.example.Percepta.service.RespostaIaParser
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinModule
 import kotlin.test.Test
@@ -12,12 +12,13 @@ class RespostaIaJsonTest {
     private val mapper = JsonMapper.builder()
         .addModule(KotlinModule.Builder().build())
         .build()
+    private val parser = RespostaIaParser(mapper)
 
     @Test
     fun `desserializa compatibilidade_contexto_alvo como compatibilidade`() {
         val json = """
             {
-              "foto_utilizavel": true,
+              "foto_utilizavel": false,
               "motivo_se_nao": null,
               "roupa": null,
               "postura": null,
@@ -28,29 +29,21 @@ class RespostaIaJsonTest {
             }
         """.trimIndent()
 
-        val resposta = mapper.readValue(json, RespostaIa::class.java)
+        val resposta = parser.parse(json)
 
         assertEquals(73, resposta.compatibilidade)
     }
 
     @Test
     fun `aceita foto inutilizavel sem os demais campos`() {
-        val resposta = mapper.readValue(
-            """{"foto_utilizavel":false}""",
-            RespostaIa::class.java
-        )
+        val resposta = parser.parse("""{"foto_utilizavel":false}""")
 
-        assertEquals(false, resposta.validate().fotoUtilizavel)
+        assertEquals(false, resposta.fotoUtilizavel)
     }
 
     @Test
     fun `exige blocos roupa e postura para foto utilizavel`() {
-        val resposta = mapper.readValue(
-            """{"foto_utilizavel":true}""",
-            RespostaIa::class.java
-        )
-
-        assertFailsWith<FalhaAnaliseIaException> { resposta.validate() }
+        assertFailsWith<RespostaIaInvalidaException> { parser.parse("""{"foto_utilizavel":true}""") }
     }
 
     @Test
@@ -73,9 +66,9 @@ class RespostaIaJsonTest {
             }
         """.trimIndent()
 
-        val resposta = mapper.readValue(json, RespostaIa::class.java)
+        val resposta = parser.parse(json)
 
-        assertEquals(true, resposta.validate().fotoUtilizavel)
+        assertEquals(true, resposta.fotoUtilizavel)
     }
 
     @Test
@@ -97,8 +90,32 @@ class RespostaIaJsonTest {
             }
         """.trimIndent()
 
-        val resposta = mapper.readValue(json, RespostaIa::class.java)
+        assertFailsWith<RespostaIaInvalidaException> { parser.parse(json) }
+    }
 
-        assertFailsWith<FalhaAnaliseIaException> { resposta.validate() }
+    @Test
+    fun `lanca excecao propria para json malformado`() {
+        assertFailsWith<RespostaIaInvalidaException> {
+            parser.parse("""{"foto_utilizavel":true""")
+        }
+    }
+
+    @Test
+    fun `lanca excecao propria quando json nao e um objeto`() {
+        assertFailsWith<RespostaIaInvalidaException> { parser.parse("null") }
+    }
+
+    @Test
+    fun `lanca excecao propria para enum desconhecido`() {
+        val json = """
+            {
+              "foto_utilizavel": true,
+              "estado_principal": "DESCONHECIDO",
+              "roupa": {},
+              "postura": {}
+            }
+        """.trimIndent()
+
+        assertFailsWith<RespostaIaInvalidaException> { parser.parse(json) }
     }
 }
