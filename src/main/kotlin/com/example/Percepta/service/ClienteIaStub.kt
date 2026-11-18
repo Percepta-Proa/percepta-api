@@ -65,15 +65,19 @@ class ClienteIaStub(
             missoes = listOf(
                 MissaoGeradaResponse(
                     titulo = "Pratique o contato visual",
-                    texto = "Durante uma conversa, procure manter contato visual de maneira natural."
+                    texto = "Durante uma conversa, procure manter contato visual de maneira natural.",
+                    orientacaoPratica = "Pratique durante uma conversa de cinco minutos."
                 ),
                 MissaoGeradaResponse(
                     titulo = "Melhore sua postura",
-                    texto = "Mantenha os ombros relaxados durante a apresentação e peito aberto."
+                    texto = "Mantenha os ombros relaxados durante a apresentação e peito aberto.",
+                    orientacaoPratica = "Pratique em frente ao espelho antes de sair de casa."
+
                 ),
                 MissaoGeradaResponse(
                     titulo = "Controle o ritmo da fala",
-                    texto = "Pratique pequenas pausas enquanto fala."
+                    texto = "Pratique pequenas pausas enquanto fala.",
+                    orientacaoPratica = "Grave um áudio e observe o ritmo da sua fala."
                 )
             )
         )

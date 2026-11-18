@@ -55,12 +55,11 @@ class ServiceMissao(
                 analiseId = idAnalise.toString(),
                 titulo = it.titulo,
                 descricao = it.texto,
+                orientacaoPratica = it.orientacaoPratica
             )
         }
         return missaoRepository.saveAll(missoes)
     }
-
-
 
         fun listarMissoes(idAnalise: UUID): List<Missao> {
 
