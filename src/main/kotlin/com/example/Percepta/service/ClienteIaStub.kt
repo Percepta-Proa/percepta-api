@@ -6,6 +6,7 @@ import com.example.Percepta.dto.NotasRoupa
 import com.example.Percepta.dto.RespostaIa
 import com.example.Percepta.dto.SituacaoObjetivo
 import com.example.Percepta.dto.SituacaoDimensao
+import com.example.Percepta.util.MarkdownSanitizer
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 
@@ -37,7 +38,9 @@ class ClienteIaStub(
                     criatividade = null
                 ),
                 compatibilidade = 72,
-                feedback = "Sua roupa já está perto do objetivo. A postura pode ficar mais aberta.",
+                feedback = MarkdownSanitizer.sanitize(
+                    "```json\n{\"feedback\":\"Sua roupa já está perto do objetivo. A postura pode ficar mais aberta.\"}\n```"
+                ),
                 estadoPrincipal = EstadoPrincipal.CONFIANCA,
                 situacaoObjetivo = SituacaoObjetivo(
                     roupa = SituacaoDimensao.PERTO,
@@ -47,7 +50,9 @@ class ClienteIaStub(
         } else {
             RespostaIa(
                 fotoUtilizavel = false,
-                motivoSeNao = "A foto está muito escura para avaliar a roupa e a postura.",
+                motivoSeNao = MarkdownSanitizer.sanitize(
+                    "```text\nA foto está muito escura para avaliar a roupa e a postura.\n```"
+                ),
                 roupa = null,
                 postura = null,
                 compatibilidade = null,

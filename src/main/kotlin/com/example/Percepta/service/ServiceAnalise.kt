@@ -46,7 +46,7 @@ class ServiceAnalise(
             tipoFoto = tipoFoto,
             contextoAlvo = contexto.nome,
             objetivoAlvo = objetivo.nome
-        )
+        ).sanitized()
         val analiseSalva = repositoryAnalise.save(
             AnaliseModel(
                 id = UUID.randomUUID(),

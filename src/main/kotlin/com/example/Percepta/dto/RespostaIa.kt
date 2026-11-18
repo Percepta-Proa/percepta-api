@@ -1,5 +1,6 @@
 package com.example.Percepta.dto
 
+import com.example.Percepta.util.MarkdownSanitizer
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(name = "RespostaIa", description = "Resultado retornado pelo serviço de análise de imagem")
@@ -20,7 +21,12 @@ data class RespostaIa(
     val estadoPrincipal: EstadoPrincipal,
     @field:Schema(description = "Situação da roupa e postura em relação ao objetivo", nullable = true)
     val situacaoObjetivo: SituacaoObjetivo?
-)
+) {
+    fun sanitized(): RespostaIa = copy(
+        motivoSeNao = MarkdownSanitizer.sanitize(motivoSeNao),
+        feedback = MarkdownSanitizer.sanitize(feedback)
+    )
+}
 
 @Schema(name = "NotasRoupa", description = "Notas da roupa, de 0 a 100; valores nulos indicam informação insuficiente")
 data class NotasRoupa(

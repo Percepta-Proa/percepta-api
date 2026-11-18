@@ -26,6 +26,8 @@ class ClienteIaStubTest {
         assertEquals(SituacaoDimensao.PERTO, resposta.situacaoObjetivo?.roupa)
         assertEquals(SituacaoDimensao.A_CAMINHO, resposta.situacaoObjetivo?.postura)
         assertNotNull(resposta.feedback)
+        assertFalse(resposta.feedback!!.startsWith("```"))
+        assertFalse(resposta.feedback!!.contains("```"))
     }
 
     @Test
@@ -41,5 +43,8 @@ class ClienteIaStubTest {
         assertNull(resposta.feedback)
         assertEquals(EstadoPrincipal.OUTRO, resposta.estadoPrincipal)
         assertNull(resposta.situacaoObjetivo)
+        assertNotNull(resposta.motivoSeNao)
+        assertFalse(resposta.motivoSeNao!!.startsWith("```"))
+        assertFalse(resposta.motivoSeNao!!.contains("```"))
     }
 }
