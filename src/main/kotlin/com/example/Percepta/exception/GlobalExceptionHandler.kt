@@ -1,6 +1,7 @@
 package com.example.Percepta.exception
 
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.HttpMediaTypeNotSupportedException
@@ -57,7 +58,10 @@ class GlobalExceptionHandler {
     }
 
     @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-    @ExceptionHandler(TipoFotoNaoSuportadoException::class, HttpMediaTypeNotSupportedException::class)
+    @ExceptionHandler(
+        TipoFotoNaoSuportadoException::class,
+        HttpMediaTypeNotSupportedException::class
+    )
     fun handleTipoFotoNaoSuportado(exception: Exception): ApiError {
         return ApiError(message = exception.message ?: "Tipo de foto não aceito")
     }
@@ -72,5 +76,15 @@ class GlobalExceptionHandler {
     @ExceptionHandler(IaIndisponivelException::class)
     fun handleIaIndisponivel(exception: IaIndisponivelException): ApiError {
         return ApiError(message = exception.message ?: "A IA está indisponível no momento")
+    }
+
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    @ExceptionHandler(FotoInutilizavelException::class)
+    fun handleFotoInutilizavel(
+        exception: FotoInutilizavelException
+    ): ApiError {
+        return ApiError(
+            message = exception.message ?: "Foto inutilizável"
+        )
     }
 }

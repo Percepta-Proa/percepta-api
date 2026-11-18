@@ -10,28 +10,29 @@ class ClienteIaMissoesStubTest {
 
     @Test
     fun deveGerarTresMissoes() {
-        val entrada = GerarMissoesRequest(
-            objetivo = "Objetivo",
-            contexto = "Contexto",
+        val request = GerarMissoesRequest(
+            objetivo = "Confiança",
+            contexto = "Profissional",
             notas = NotasAnalise(
-                profissinalismo = 5,
-                confiancaVisualPercebida = 5,
-                criatividadeVisual = 5,
-                versatilidade = 5,
-                ),
-            situacaoDoObjetivo = "Situação do objetivo",
-            recomendacoes = listOf("Recomendação 1", "Recomendação 2"),
-            pistas = listOf("Pista 1", "Pista 2"),
-            feedback = "Feedback"
+                profissinalismo = 64,
+                confiancaVisualPercebida = 78,
+                criatividadeVisual = 85,
+                versatilidade = 70
+            ),
+            situacaoDoObjetivo = "PERTO",
+            recomendacoes = emptyList(),
+            pistas = emptyList(),
+            feedback = "Melhore sua postura"
         )
+
         val clienteIa = ClienteIaStub(fotoUtilizavel = true)
-        val resultado = clienteIa.gerarMissoes(entrada)
+        val resultado = clienteIa.gerarMissoes(request)
         assertEquals(3, resultado.missoes.size)
         resultado.missoes.forEach { missao ->
             assertTrue(missao.titulo.length <= 60)
             assertTrue(missao.texto.length <= 240)
         }
-        val outraEntrada = entrada.copy(
+        val outraEntrada = request.copy(
             objetivo = "Mlehorar apresentações"
         )
         val outroResultado = clienteIa.gerarMissoes(outraEntrada)
