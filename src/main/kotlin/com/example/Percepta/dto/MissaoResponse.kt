@@ -6,7 +6,8 @@ data class MissaoResponse(
     val id: String,
     val titulo: String,
     val descricao: String,
+    val orientacaoPratica: String,
+    val concluida: Boolean,
     val estado: EstadoMissao,
     val concluidaEm: String?
-    //String? pois ainda não tem data, no início será nula
 )
