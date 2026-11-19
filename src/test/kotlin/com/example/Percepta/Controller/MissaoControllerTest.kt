@@ -4,7 +4,7 @@ import com.example.Percepta.dto.MissaoResponse
 import com.example.Percepta.exception.GlobalExceptionHandler
 import com.example.Percepta.exception.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
-import com.example.Percepta.service.MissaoService
+import com.example.Percepta.service.ServiceMissao
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import org.mockito.Mockito.mock
@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 class MissaoControllerTest {
 
     // Service FALSO: aqui não testamos a regra, só a rota HTTP.
-    private val service: MissaoService = mock(MissaoService::class.java)
+    private val service: ServiceMissao = mock(ServiceMissao::class.java)
 
     // "Cliente HTTP de mentira": simula requisições sem subir o servidor.
     private val mockMvc = MockMvcBuilders
@@ -29,8 +29,11 @@ class MissaoControllerTest {
         // PREPARAR
         val resposta = MissaoResponse(
             id = "1",
+            analiseId = "analise-1",
             titulo = "Teste",
             descricao = "Descrição",
+            orientacaoPratica = "Orientação prática",
+            concluida = true,
             estado = EstadoMissao.CONCLUIDA,
             concluidaEm = "2026-11-16T14:30:00Z"
         )

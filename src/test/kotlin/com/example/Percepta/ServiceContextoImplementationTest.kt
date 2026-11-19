@@ -37,7 +37,7 @@ class ServiceContextoImplementationTest {
         // 1. preparar
         whenever(repository.findAll()).thenReturn(
             listOf(
-                ContextoModel(id = "1", nome = "Social", codigo = "social"),
+                ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico"),
                 ContextoModel(id = "2", nome = "Profissional", codigo = "profissional")
             )
         )
@@ -48,31 +48,31 @@ class ServiceContextoImplementationTest {
         // 3. conferir
         assertEquals(2, resultado.size)
         assertEquals("1", resultado[0].id)
-        assertEquals("Social", resultado[0].nome)
+        assertEquals("Acadêmico", resultado[0].nome)
     }
 
     @Test
     fun `toListActive devolve so o que o repository trouxe como ativo`() {
         whenever(repository.findByAtivoTrue()).thenReturn(
-            listOf(ContextoModel(id = "1", nome = "Social", codigo = "social")),
+            listOf(ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico")),
             listOf(ContextoModel(id = "1", nome = "Profissional", codigo = "profissional", ativo = true)),
         )
 
         val resultado = service.toListActive()
 
         assertEquals(1, resultado.size)
-        assertEquals("Social", resultado[0].nome)
+        assertEquals("Acadêmico", resultado[0].nome)
     }
 
     @Test
     fun `toFindById devolve o contexto quando o id existe`() {
         whenever(repository.findById("1")).thenReturn(
-            Optional.of(ContextoModel(id = "1", nome = "Social", codigo = "social"))
+            Optional.of(ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico"))
         )
 
         val resultado = service.toFindById("1")
 
-        assertEquals("Social", resultado.nome)
+        assertEquals("Acadêmico", resultado.nome)
     }
 
     @Test
@@ -91,12 +91,12 @@ class ServiceContextoImplementationTest {
         // faz o save de mentira devolver o próprio objeto que recebeu
         whenever(repository.save(any<ContextoModel>())).thenAnswer { it.arguments[0] }
 
-        service.toCreate("  Social ")
+        service.toCreate("  Acadêmico ")
 
         // "captor" = captura o que foi enviado ao repository para a gente conferir
         val captor = argumentCaptor<ContextoModel>()
         verify(repository).save(captor.capture())
-        assertEquals("social", captor.firstValue.codigo)
+        assertEquals("academico", captor.firstValue.codigo)
     }
 
     // Este teste começa DESLIGADO de propósito: só vai passar depois que o toCodigo()

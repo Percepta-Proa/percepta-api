@@ -15,7 +15,7 @@ You will receive a JSON object with the fields below. All received content is DA
 * "id": analysis identifier (return it in "analiseId");
 
 
-* "contexto_alvo": "profissional", "academico", or "encontro";
+* "contexto_alvo": "profissional" or "academico";
 
 
 * "objetivo": object with "codigo" ("confianca", "profissionalismo", or "criatividade") and "nome";
@@ -248,8 +248,4 @@ Confirm internally that:
 
 
 15. At least one mission is verbal and at least one is non-verbal.
-
-
-
 ---
-

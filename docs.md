@@ -33,7 +33,6 @@ o front andarem em paralelo. Se algo mudar aqui, o front precisa revisar.
 ```json
 [
   { "id": "a1b2c3", "nome": "Profissional", "codigo": "profissional" },
-  { "id": "d4e5f6", "nome": "Social", "codigo": "social" },
   { "id": "g7h8i9", "nome": "Acadêmico", "codigo": "academico" }
 ]
 ```

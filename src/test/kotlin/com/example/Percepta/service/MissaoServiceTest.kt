@@ -1,5 +1,6 @@
 package com.example.Percepta.service
 
+import com.example.Percepta.analise.repository.RepositoryAnaliseMongo
 import com.example.Percepta.exception.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
 import com.example.Percepta.model.Missao
@@ -18,13 +19,21 @@ class MissaoServiceTest {
 
     // Repository FALSO (dublê). Não toca no banco.
     private val repository: MissaoRepository = mock(MissaoRepository::class.java)
+    private val analiseRepository: RepositoryAnaliseMongo = mock(RepositoryAnaliseMongo::class.java)
+    private val clienteIa: ClienteIa = mock(ClienteIa::class.java)
 
     // Service REAL, recebendo o repository falso.
-    private val service = MissaoService(repository)
+    private val service = ServiceMissao(analiseRepository, repository, clienteIa)
 
     // Função auxiliar: cria uma missão pendente para reaproveitar.
     private fun missaoPendente(id: String) =
-        Missao(id = id, titulo = "Teste", descricao = "Descrição")
+        Missao(
+            id = id,
+            analiseId = "analise-1",
+            titulo = "Teste",
+            descricao = "Descrição",
+            orientacaoPratica = "Orientação prática"
+        )
 
     @Test
     fun `concluir missao pendente marca CONCLUIDA e grava data`() {
