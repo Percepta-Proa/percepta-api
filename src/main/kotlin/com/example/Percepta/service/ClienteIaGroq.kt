@@ -71,8 +71,8 @@ class ClienteIaGroq(
     }
 
     override fun gerarMissoes(request: GerarMissoesRequest): GerarMissoesResponse {
-        val prompt = lerPrompt("PromptMissoes")
-        val json = groq(prompt, request)
+        val prompt = lerPrompt("PromptofMission")
+        val json = groq(prompt, converterParaJson(request))
 
         return try {
             converterParaObjeto(json, GerarMissoesResponse::class.java)
@@ -89,7 +89,7 @@ class ClienteIaGroq(
 
         val body = mapOf(
             "model" to model,
-            "temperature" to 0.2,
+            "temperature" to 0.5,
             "response_format" to mapOf("type" to "json_object"),
             "messages" to listOf(
                 mapOf("role" to "system", "content" to system),
