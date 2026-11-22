@@ -1,8 +1,10 @@
 package com.example.Percepta.ia.dto
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(name = "RespostaIa", description = "Dados retornados pela IA na análise visual")
 data class RespostaIa(
     @JsonProperty("foto_utilizavel")
@@ -13,15 +15,6 @@ data class RespostaIa(
 
     @JsonProperty("compatibilidade_contexto_alvo")
     val compatibilidadeContextoAlvo: Int? = null,
-
-    @JsonProperty("compatibilidade")
-    val compatibilidade: Int? = compatibilidadeContextoAlvo,
-
-    @JsonProperty("feedback")
-    val feedback: String? = null,
-
-    @JsonProperty("metricas")
-    val metricas: MetricasAnalise? = null,
 
     @JsonProperty("roupa")
     val roupa: NotasRoupa? = null,
@@ -42,28 +35,7 @@ data class RespostaIa(
     val ajustesSugeridos: AjustesSugeridos? = null,
 
     @JsonProperty("investimento")
-    val investimento: Investimento? = null,
-
-    @JsonProperty("estado_principal")
-    val estadoPrincipal: EstadoPrincipal = EstadoPrincipal.OUTRO,
-
-    @JsonProperty("situacao_objetivo")
-    val situacaoObjetivo: SituacaoObjetivo? = null
-)
-
-@Schema(name = "MetricasAnalise", description = "Métricas gerais da apresentação visual")
-data class MetricasAnalise(
-    @JsonProperty("profissionalismo_percebido")
-    val profissionalismoPercebido: Int?,
-
-    @JsonProperty("confianca_visual_percebida")
-    val confiancaVisualPercebida: Int?,
-
-    @JsonProperty("criatividade_visual")
-    val criatividadeVisual: Int?,
-
-    @JsonProperty("versatilidade")
-    val versatilidade: Int?
+    val investimento: Investimento? = null
 )
 
 @Schema(name = "NotasRoupa", description = "Notas observáveis relacionadas à roupa")

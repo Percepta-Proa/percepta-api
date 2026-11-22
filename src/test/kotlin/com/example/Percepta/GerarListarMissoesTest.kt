@@ -2,12 +2,14 @@ package com.example.Percepta
 
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.controller.MissaoController
+import com.example.Percepta.dto.AnaliseRequest
 import com.example.Percepta.genericExceptions.GlobalExceptionHandler
 import com.example.Percepta.model.*
 import com.example.Percepta.repository.MissaoRepository
 import com.example.Percepta.service.*
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.*
+import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
@@ -33,10 +35,12 @@ class GerarListarMissoesTest {
 
     private fun prepararAnalise(utilizavel: Boolean) {
         val resposta = ClienteIaStub(utilizavel).analisar(
-            byteArrayOf(1),
-            "image/jpeg",
-            "Profissional",
-            "Confiança"
+            AnaliseRequest(
+                foto = MockMultipartFile("foto", "foto.jpg", "image/jpeg", byteArrayOf(1)),
+                tipoFoto = "image/jpeg",
+                contextoAlvo = "Profissional",
+                objetivoAlvo = "Confiança"
+            )
         )
 
         val analise = ModelAnalise(

@@ -21,8 +21,11 @@ class ContextoObjetivoSeed(
 
     private fun seedContextos() {
         listOf(
-            "profissional" to "Profissional",
-            "academico" to "Acadêmico"
+            "entrevista" to "Entrevista",
+            "apresentacao_social" to "Apresentação social",
+            "apresentacao_profissional" to "Apresentação profissional",
+            "pitch" to "Pitch",
+            "apresentacao_pessoal" to "Apresentação pessoal"
         ).forEach { (codigo, nome) ->
             if (!contextos.existsByCodigo(codigo)) {
                 contextos.save(ModelContexto(nome = nome, codigo = codigo))

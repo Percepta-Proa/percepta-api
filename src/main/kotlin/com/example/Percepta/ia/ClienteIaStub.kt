@@ -4,12 +4,13 @@ import com.example.Percepta.dto.AnaliseRequest
 import com.example.Percepta.dto.GerarMissoesRequest
 import com.example.Percepta.dto.GerarMissoesResponse
 import com.example.Percepta.dto.MissaoGeradaResponse
-import com.example.Percepta.ia.dto.EstadoPrincipal
+import com.example.Percepta.ia.dto.AjustesSugeridos
+import com.example.Percepta.ia.dto.AlternativaInvestimento
+import com.example.Percepta.ia.dto.Investimento
 import com.example.Percepta.ia.dto.NotasPostura
 import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.Observacoes
 import com.example.Percepta.ia.dto.RespostaIa
-import com.example.Percepta.ia.dto.SituacaoObjetivo
-import com.example.Percepta.ia.dto.SituacaoDimensao
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Service
@@ -32,6 +33,7 @@ class ClienteIaStub(
             RespostaIa(
                 fotoUtilizavel = true,
                 motivoSeNao = null,
+                compatibilidadeContextoAlvo = 72,
                 roupa = NotasRoupa(
                     confianca = 78,
                     profissionalismo = 64,
@@ -43,24 +45,41 @@ class ClienteIaStub(
                     profissionalismo = 60,
                     criatividade = null
                 ),
-                compatibilidade = 72,
-                feedback = "Sua roupa já está perto do objetivo. A postura pode ficar mais aberta.",
-                estadoPrincipal = EstadoPrincipal.CONFIANCA,
-                situacaoObjetivo = SituacaoObjetivo(
-                    roupa = SituacaoDimensao.PERTO,
-                    postura = SituacaoDimensao.A_CAMINHO
+                observacoes = Observacoes(
+                    roupa = listOf(
+                        "Camiseta lisa combinada com jaqueta leve.",
+                        "Acessório colorido visível no pulso."
+                    ),
+                    postura = listOf(
+                        "Ombros levemente projetados para frente.",
+                        "Braços relaxados ao lado do corpo."
+                    )
+                ),
+                interpretacaoContextual = "A combinação de peças pode ser percebida como organizada e criativa. " +
+                        "A postura pode transmitir um pouco mais de reserva.",
+                pontosFortes = listOf(
+                    "A combinação de cores está harmônica.",
+                    "As peças parecem confortáveis e bem cuidadas."
+                ),
+                ajustesSugeridos = AjustesSugeridos(
+                    roupa = listOf("Experimente fechar a jaqueta para uma aparência mais alinhada."),
+                    postura = listOf("Leve os ombros um pouco para trás e mantenha o peito aberto.")
+                ),
+                investimento = Investimento(
+                    semCusto = AlternativaInvestimento(
+                        descricao = "Reorganize as peças que você já tem para criar uma combinação mais alinhada.",
+                        prioridade = "alta"
+                    ),
+                    baixoCusto = AlternativaInvestimento(
+                        descricao = "Um cinto simples pode valorizar a combinação, sem marca específica.",
+                        prioridade = "media"
+                    )
                 )
             )
         } else {
             RespostaIa(
                 fotoUtilizavel = false,
-                motivoSeNao = "A foto está muito escura para avaliar a roupa e a postura.",
-                roupa = null,
-                postura = null,
-                compatibilidade = null,
-                feedback = null,
-                estadoPrincipal = EstadoPrincipal.OUTRO,
-                situacaoObjetivo = null
+                motivoSeNao = "A foto está muito escura para avaliar a roupa e a postura."
             )
         }
 

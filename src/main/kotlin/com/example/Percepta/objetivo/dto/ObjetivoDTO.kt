@@ -6,7 +6,6 @@ data class ObjetivoRequest(
     @NotBlank
     val nome: String
 )
-
 data class ObjetivoResponse(
     @NotBlank
     val id: String,

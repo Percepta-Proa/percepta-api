@@ -1,0 +1,22 @@
+{
+  "foto_utilizavel": true,
+  "motivo_se_nao": null,
+  "roupa": {
+    "confianca": 78,
+    "profissionalismo": 64,
+    "criatividade": 85,
+    "versatilidade": 70
+  },
+  "postura": {
+    "confianca": 55,
+    "profissionalismo": 60,
+    "criatividade": null
+  },
+  "compatibilidade_contexto_alvo": 72,
+  "feedback": "A postura pode ficar mais aberta.",
+  "estado_principal": "CONFIANCA",
+  "situacao_objetivo": {
+    "roupa": "PERTO",
+    "postura": "A_CAMINHO"
+  }
+}

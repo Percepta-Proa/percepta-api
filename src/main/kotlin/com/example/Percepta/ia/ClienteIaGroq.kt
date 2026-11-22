@@ -6,6 +6,7 @@ import com.example.Percepta.dto.GerarMissoesResponse
 import com.example.Percepta.ia.dto.RespostaIa
 import com.example.Percepta.genericExceptions.FalhaAnaliseIaException
 import com.example.Percepta.genericExceptions.IaIndisponivelException
+import com.example.Percepta.util.MarkdownSanitizer
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -40,7 +41,7 @@ class ClienteIaGroq(
     ): RespostaIa {
         val (foto, tipoFoto, contextoAlvo, objetivoAlvo) = request
         val prompt = lerPrompt("PromptAnalise")
-        val base64 = Base64.getEncoder().encodeToString(foto)
+        val base64 = Base64.getEncoder().encodeToString(foto.bytes)
 
         val conteudo = listOf(
             mapOf(
@@ -101,8 +102,9 @@ class ClienteIaGroq(
         return resposta?.choices?.firstOrNull()?.message?.content ?: ""
     }
 
-    private fun <T> converterParaObjeto(json: String, tipo: Class<T>): T{
-        return objectMapper.readValue(json, tipo)
+    private fun <T> converterParaObjeto(json: String, tipo: Class<T>): T {
+        val jsonLimpo = MarkdownSanitizer.sanitize(json) ?: json
+        return objectMapper.readValue(jsonLimpo, tipo)
     }
 
     private fun <T> converterParaJson(objeto: T): String =

@@ -1,9 +1,8 @@
 package com.example.Percepta.dto
 
 import com.example.Percepta.ia.dto.AjustesSugeridos
+import com.example.Percepta.ia.dto.AlternativaInvestimento
 import com.example.Percepta.ia.dto.EstadoPrincipal
-import com.example.Percepta.ia.dto.Investimento
-import com.example.Percepta.ia.dto.MetricasAnalise
 import com.example.Percepta.ia.dto.NotasPostura
 import com.example.Percepta.ia.dto.NotasRoupa
 import com.example.Percepta.ia.dto.Observacoes
@@ -30,8 +29,8 @@ data class AnaliseResponse(
     @field:Schema(description = "Compatibilidade com o contexto, de 0 a 100", nullable = true)
     val compatibilidadeContextoAlvo: Int?,
 
-    @field:Schema(description = "Métricas gerais da apresentação", nullable = true)
-    val metricas: MetricasAnalise?,
+    @field:Schema(description = "Métricas gerais calculadas pelo backend", nullable = true)
+    val metricas: MetricasResponse?,
 
     @field:Schema(description = "Notas da roupa", nullable = true)
     val roupa: NotasRoupa?,
@@ -52,11 +51,32 @@ data class AnaliseResponse(
     val ajustesSugeridos: AjustesSugeridos?,
 
     @field:Schema(description = "Alternativas de investimento", nullable = true)
-    val investimento: Investimento?,
+    val investimento: InvestimentoResponse?,
 
-    @field:Schema(description = "Dimensão com maior média entre roupa e postura")
+    @field:Schema(description = "Dimensão com maior média entre roupa e postura, calculada pelo backend")
     val estadoPrincipal: EstadoPrincipal,
 
     @field:Schema(description = "Situação do objetivo calculada pelo backend", nullable = true)
     val situacaoObjetivo: SituacaoObjetivo?
+)
+
+@Schema(name = "MetricasResponse", description = "Médias de roupa e postura calculadas pelo backend, de 0 a 100")
+data class MetricasResponse(
+    @field:Schema(example = "47", nullable = true)
+    val profissionalismo: Int?,
+
+    @field:Schema(example = "65", nullable = true)
+    val confianca: Int?,
+
+    @field:Schema(example = "55", nullable = true)
+    val criatividade: Int?,
+
+    @field:Schema(example = "75", nullable = true)
+    val versatilidade: Int?
+)
+
+@Schema(name = "InvestimentoResponse", description = "Alternativas de melhoria conforme o investimento")
+data class InvestimentoResponse(
+    val semCusto: AlternativaInvestimento,
+    val baixoCusto: AlternativaInvestimento
 )

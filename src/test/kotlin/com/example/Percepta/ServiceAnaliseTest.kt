@@ -1,12 +1,18 @@
 package com.example.Percepta
 
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
-import com.example.Percepta.ia.dto.EstadoPrincipal as EstadoPrincipalDto
+import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
+import com.example.Percepta.ia.dto.AjustesSugeridos
+import com.example.Percepta.ia.dto.AlternativaInvestimento
+import com.example.Percepta.ia.dto.EstadoPrincipal
+import com.example.Percepta.ia.dto.Investimento
 import com.example.Percepta.ia.dto.NotasPostura
 import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.Observacoes
 import com.example.Percepta.ia.dto.RespostaIa
+import com.example.Percepta.ia.dto.SituacaoDimensao
 import com.example.Percepta.ia.dto.SituacaoObjetivo
-import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
+import com.example.Percepta.model.ModelAnalise
 import com.example.Percepta.model.ModelContexto
 import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryContextoMongo
@@ -14,9 +20,11 @@ import com.example.Percepta.repository.RepositoryObjetivoMongo
 import com.example.Percepta.service.ClienteIa
 import com.example.Percepta.service.ServiceAnalise
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.mock.web.MockMultipartFile
@@ -33,39 +41,97 @@ class ServiceAnaliseTest {
         repositoryContexto,
         clienteIa
     )
-    private val objetivo = ObjetivoModel(id = "objetivo-1", nome = "Trabalho", codigo = "trabalho")
+    private val objetivo = ObjetivoModel(id = "objetivo-1", nome = "Confiança", codigo = "confianca")
     private val contexto = ModelContexto(id = "contexto-1", nome = "Entrevista", codigo = "entrevista")
 
-    @Test
-    fun `analisa e persiste o resultado sem guardar foto`() {
-        val fotoBytes = byteArrayOf(1, 2, 3)
-        val foto = MockMultipartFile("foto", "foto.jpg", "image/jpeg", fotoBytes)
-        val resultadoIa = RespostaIa(
-            fotoUtilizavel = true,
-            motivoSeNao = null,
-            roupa = NotasRoupa(78, 64, 85, 70),
-            postura = NotasPostura(55, 60, null),
-            compatibilidade = 72,
-            feedback = "Feedback",
-            estadoPrincipal = EstadoPrincipalDto.CONFIANCA,
-            situacaoObjetivo = SituacaoObjetivo(null, null)
+    private fun respostaIa() = RespostaIa(
+        fotoUtilizavel = true,
+        motivoSeNao = null,
+        compatibilidadeContextoAlvo = 72,
+        roupa = NotasRoupa(78, 64, 85, 70),
+        postura = NotasPostura(55, 60, null),
+        observacoes = Observacoes(listOf("Camiseta lisa."), listOf("Ombros alinhados.")),
+        interpretacaoContextual = "Interpretação.",
+        pontosFortes = listOf("Cores harmônicas."),
+        ajustesSugeridos = AjustesSugeridos(listOf("Feche a jaqueta."), listOf("Abra o peito.")),
+        investimento = Investimento(
+            semCusto = AlternativaInvestimento("Use o que já tem.", "alta"),
+            baixoCusto = AlternativaInvestimento("Um cinto simples.", "media")
         )
+    )
+
+    @Test
+    fun `analisa e persiste somente o que a ia devolveu`() {
+        val foto = MockMultipartFile("foto", "foto.jpg", "image/jpeg", byteArrayOf(1, 2, 3))
+        val resultadoIa = respostaIa()
         whenever(repositoryObjetivo.findById(objetivo.id)).thenReturn(Optional.of(objetivo))
         whenever(repositoryContexto.findById(contexto.id)).thenReturn(Optional.of(contexto))
-        whenever(clienteIa.analisar(fotoBytes, "image/jpeg", contexto.nome, objetivo.nome))
-            .thenReturn(resultadoIa)
-        whenever(repositoryAnalise.save(any())).thenAnswer { invocation ->
+        whenever(clienteIa.analisar(any())).thenReturn(resultadoIa)
+        whenever(repositoryAnalise.save(any<ModelAnalise>())).thenAnswer { invocation ->
             invocation.getArgument(0)
         }
 
         val resposta = service.criar(objetivo.id, contexto.id, foto)
 
+        val salvo = argumentCaptor<ModelAnalise>()
+        verify(repositoryAnalise).save(salvo.capture())
+        assertEquals(resultadoIa, salvo.firstValue.respostaIa)
+
         assertEquals(objetivo.id, resposta.objetivoId)
         assertEquals(contexto.id, resposta.contextoId)
-        assertEquals(resultadoIa.fotoUtilizavel, resposta.fotoUtilizavel)
+        assertEquals(true, resposta.fotoUtilizavel)
         assertEquals(resultadoIa.roupa, resposta.roupa)
-        assertEquals(resultadoIa.estadoPrincipal, resposta.estadoPrincipal)
-        verify(clienteIa).analisar(fotoBytes, "image/jpeg", contexto.nome, objetivo.nome)
+        assertEquals(EstadoPrincipal.CRIATIVIDADE, resposta.estadoPrincipal)
+        assertEquals(
+            SituacaoObjetivo(SituacaoDimensao.PERTO, SituacaoDimensao.A_CAMINHO),
+            resposta.situacaoObjetivo
+        )
+        assertEquals(67, resposta.metricas?.confianca)
+        assertEquals(62, resposta.metricas?.profissionalismo)
+        assertEquals(85, resposta.metricas?.criatividade)
+        assertEquals(70, resposta.metricas?.versatilidade)
+        assertEquals(resultadoIa.investimento?.semCusto, resposta.investimento?.semCusto)
+        assertEquals(resultadoIa.investimento?.baixoCusto, resposta.investimento?.baixoCusto)
+    }
+
+    @Test
+    fun `listar deriva estado e situacao de analises antigas sem valores guardados`() {
+        val antiga = ModelAnalise(
+            objetivo = objetivo,
+            contexto = contexto,
+            respostaIa = RespostaIa(
+                fotoUtilizavel = true,
+                roupa = NotasRoupa(60, 60, 20, 50),
+                postura = NotasPostura(60, 60, null)
+            )
+        )
+        whenever(repositoryAnalise.findAll()).thenReturn(listOf(antiga))
+
+        val resposta = service.listar().single()
+
+        assertEquals(EstadoPrincipal.CONFIANCA, resposta.estadoPrincipal)
+        assertEquals(
+            SituacaoObjetivo(SituacaoDimensao.A_CAMINHO, SituacaoDimensao.A_CAMINHO),
+            resposta.situacaoObjetivo
+        )
+        assertEquals(60, resposta.metricas?.confianca)
+    }
+
+    @Test
+    fun `listar devolve outro sem metricas para foto inutilizavel`() {
+        val inutilizavel = ModelAnalise(
+            objetivo = objetivo,
+            contexto = contexto,
+            respostaIa = RespostaIa(fotoUtilizavel = false, motivoSeNao = "Foto escura.")
+        )
+        whenever(repositoryAnalise.findAll()).thenReturn(listOf(inutilizavel))
+
+        val resposta = service.listar().single()
+
+        assertEquals(EstadoPrincipal.OUTRO, resposta.estadoPrincipal)
+        assertNull(resposta.situacaoObjetivo)
+        assertNull(resposta.metricas)
+        assertNull(resposta.investimento)
     }
 
     @Test
