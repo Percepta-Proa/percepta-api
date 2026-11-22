@@ -1,7 +1,7 @@
 package com.example.Percepta.service
 
-import com.example.Percepta.dto.EstadoPrincipal
-import com.example.Percepta.dto.SituacaoDimensao
+import com.example.Percepta.ia.dto.EstadoPrincipal
+import com.example.Percepta.ia.dto.SituacaoDimensao
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull

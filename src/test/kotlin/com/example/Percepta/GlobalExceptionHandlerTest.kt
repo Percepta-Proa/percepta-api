@@ -1,11 +1,11 @@
 package com.example.Percepta
 
-import com.example.Percepta.exception.FalhaAnaliseIaException
-import com.example.Percepta.exception.FotoMuitoGrandeException
-import com.example.Percepta.exception.GlobalExceptionHandler
-import com.example.Percepta.exception.IaIndisponivelException
-import com.example.Percepta.exception.RecursoNaoEncontradoException
-import com.example.Percepta.exception.TipoFotoNaoSuportadoException
+import com.example.Percepta.genericExceptions.FalhaAnaliseIaException
+import com.example.Percepta.genericExceptions.FotoMuitoGrandeException
+import com.example.Percepta.genericExceptions.GlobalExceptionHandler
+import com.example.Percepta.genericExceptions.IaIndisponivelException
+import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
+import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.MockMvc

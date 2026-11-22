@@ -1,6 +1,6 @@
 package com.example.Percepta.repository
 
-import com.example.Percepta.analise.repository.RepositoryAnaliseMongo
+import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.model.*
 import java.util.Optional
 import kotlin.reflect.full.declaredMemberProperties
@@ -14,7 +14,6 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.data.mongodb.core.mapping.Document
-import java.util.UUID
 
 /**
  * Teste do MODEL da análise.
@@ -26,9 +25,9 @@ import java.util.UUID
  */
 class AnaliseRepositoryTest {
 
-    private val repository = mock<RepositoryAnaliseMongo>()
+    private val repository = mock<RepositoryMongoAnalise>()
     private val objetivo = ObjetivoModel(nome = "Objetivo", codigo = "objetivo")
-    private val contexto = ContextoModel(nome = "Contexto", codigo = "contexto")
+    private val contexto = ModelContexto(nome = "Contexto", codigo = "contexto")
 
     private fun resultadoCompleto() = Resultado(
         resumo = "Pessoa aparenta confiança",
@@ -55,16 +54,16 @@ class AnaliseRepositoryTest {
 
     @Test
     fun `salva e busca analise por id`() {
-        val analise = AnaliseModel(
-            id = UUID.fromString("123e4567-e89b-12d3-a456-426614174000"),
+        val analise = ModelAnalise(
+            id = "123e4567-e89b-12d3-a456-426614174000",
             objetivo = objetivo,
             contexto = contexto,
             estadoPrincipal = EstadoPrincipal.CONFIANTE,
             resultado = resultadoCompleto(),
             ilustracao = "ilustracao"
         )
-        whenever(repository.save(any<AnaliseModel>())).thenReturn(analise)
-        whenever(repository.findById(analise.id!!)).thenReturn(Optional.of(analise))
+        whenever(repository.save(any<ModelAnalise>())).thenReturn(analise)
+        whenever(repository.findById(analise.id)).thenReturn(Optional.of(analise))
 
         val salva = repository.save(analise)
         val encontrada = assertNotNull(repository.findById(assertNotNull(salva.id)).orElse(null))
@@ -75,15 +74,15 @@ class AnaliseRepositoryTest {
 
     @Test
     fun `analise com notas null mantem null`() {
-        val analise = AnaliseModel(
-            id = UUID.fromString("123e4567-e89b-12d3-a456-426614174001"),
+        val analise = ModelAnalise(
+            id = "123e4567-e89b-12d3-a456-426614174001",
             objetivo = objetivo,
             contexto = contexto,
             estadoPrincipal = EstadoPrincipal.OUTRO,
             resultado = resultadoComNotasNulas(),
             ilustracao = "ilustracao"
         )
-        whenever(repository.findById(analise.id!!)).thenReturn(Optional.of(analise))
+        whenever(repository.findById(analise.id)).thenReturn(Optional.of(analise))
 
         val encontrada = assertNotNull(repository.findById(analise.id).orElse(null))
 
@@ -119,7 +118,7 @@ class AnaliseRepositoryTest {
 
     @Test
     fun `analise e salva na colecao analises`() {
-        val document = AnaliseModel::class.java.getAnnotation(Document::class.java)
+        val document = ModelAnalise::class.java.getAnnotation(Document::class.java)
 
         assertNotNull(document)
         assertEquals("analises", document.value.ifEmpty { document.collection })
@@ -136,7 +135,7 @@ class AnaliseRepositoryTest {
     @Test
     fun `nenhum model guarda foto base64 ou bytes`() {
         val models = listOf(
-            AnaliseModel::class, Resultado::class, Roupa::class, Postura::class,
+            ModelAnalise::class, Resultado::class, Roupa::class, Postura::class,
             Recomendacoes::class, RecomendacaoRoupa::class, PistasObservadas::class
         )
         val nomesProibidos = listOf("foto", "imagem", "image", "base64", "bytes")

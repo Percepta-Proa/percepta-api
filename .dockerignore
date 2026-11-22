@@ -1,0 +1,19 @@
+# Segredos: nunca devem entrar na imagem
+.env
+*.env
+local.properties
+
+# Artefatos e caches locais
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+.git/
+.gitignore
+.gitattributes
+
+# Docs
+README.md
+docs.md
+HELP.md

@@ -1,13 +1,13 @@
 package com.example.Percepta
 
-import com.example.Percepta.analise.repository.RepositoryAnaliseMongo
-import com.example.Percepta.dto.EstadoPrincipal as EstadoPrincipalDto
-import com.example.Percepta.dto.NotasPostura
-import com.example.Percepta.dto.NotasRoupa
-import com.example.Percepta.dto.RespostaIa
-import com.example.Percepta.dto.SituacaoObjetivo
-import com.example.Percepta.exception.TipoFotoNaoSuportadoException
-import com.example.Percepta.model.ContextoModel
+import com.example.Percepta.analise.repository.RepositoryMongoAnalise
+import com.example.Percepta.ia.dto.EstadoPrincipal as EstadoPrincipalDto
+import com.example.Percepta.ia.dto.NotasPostura
+import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.RespostaIa
+import com.example.Percepta.ia.dto.SituacaoObjetivo
+import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
+import com.example.Percepta.model.ModelContexto
 import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryContextoMongo
 import com.example.Percepta.repository.RepositoryObjetivoMongo
@@ -23,7 +23,7 @@ import org.springframework.mock.web.MockMultipartFile
 import java.util.Optional
 
 class ServiceAnaliseTest {
-    private val repositoryAnalise = org.mockito.kotlin.mock<RepositoryAnaliseMongo>()
+    private val repositoryAnalise = org.mockito.kotlin.mock<RepositoryMongoAnalise>()
     private val repositoryObjetivo = org.mockito.kotlin.mock<RepositoryObjetivoMongo>()
     private val repositoryContexto = org.mockito.kotlin.mock<RepositoryContextoMongo>()
     private val clienteIa = org.mockito.kotlin.mock<ClienteIa>()
@@ -34,7 +34,7 @@ class ServiceAnaliseTest {
         clienteIa
     )
     private val objetivo = ObjetivoModel(id = "objetivo-1", nome = "Trabalho", codigo = "trabalho")
-    private val contexto = ContextoModel(id = "contexto-1", nome = "Entrevista", codigo = "entrevista")
+    private val contexto = ModelContexto(id = "contexto-1", nome = "Entrevista", codigo = "entrevista")
 
     @Test
     fun `analisa e persiste o resultado sem guardar foto`() {

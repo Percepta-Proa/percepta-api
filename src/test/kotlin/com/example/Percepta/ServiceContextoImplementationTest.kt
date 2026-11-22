@@ -1,7 +1,7 @@
 package com.example.Percepta.service
 
-import com.example.Percepta.exception.RecursoNaoEncontradoException
-import com.example.Percepta.model.ContextoModel
+import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
+import com.example.Percepta.model.ModelContexto
 import com.example.Percepta.repository.RepositoryContextoMongo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -37,8 +37,8 @@ class ServiceContextoImplementationTest {
         // 1. preparar
         whenever(repository.findAll()).thenReturn(
             listOf(
-                ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico"),
-                ContextoModel(id = "2", nome = "Profissional", codigo = "profissional")
+                ModelContexto(id = "1", nome = "Acadêmico", codigo = "academico"),
+                ModelContexto(id = "2", nome = "Profissional", codigo = "profissional")
             )
         )
 
@@ -54,8 +54,8 @@ class ServiceContextoImplementationTest {
     @Test
     fun `toListActive devolve so o que o repository trouxe como ativo`() {
         whenever(repository.findByAtivoTrue()).thenReturn(
-            listOf(ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico")),
-            listOf(ContextoModel(id = "1", nome = "Profissional", codigo = "profissional", ativo = true)),
+            listOf(ModelContexto(id = "1", nome = "Acadêmico", codigo = "academico")),
+            listOf(ModelContexto(id = "1", nome = "Profissional", codigo = "profissional", ativo = true)),
         )
 
         val resultado = service.toListActive()
@@ -67,7 +67,7 @@ class ServiceContextoImplementationTest {
     @Test
     fun `toFindById devolve o contexto quando o id existe`() {
         whenever(repository.findById("1")).thenReturn(
-            Optional.of(ContextoModel(id = "1", nome = "Acadêmico", codigo = "academico"))
+            Optional.of(ModelContexto(id = "1", nome = "Acadêmico", codigo = "academico"))
         )
 
         val resultado = service.toFindById("1")
@@ -89,12 +89,12 @@ class ServiceContextoImplementationTest {
     @Test
     fun `toCreate salva com codigo em minusculo e sem espacos nas pontas`() {
         // faz o save de mentira devolver o próprio objeto que recebeu
-        whenever(repository.save(any<ContextoModel>())).thenAnswer { it.arguments[0] }
+        whenever(repository.save(any<ModelContexto>())).thenAnswer { it.arguments[0] }
 
-        service.toCreate("  Acadêmico ")
+        service.toCreate("  Academico ")
 
         // "captor" = captura o que foi enviado ao repository para a gente conferir
-        val captor = argumentCaptor<ContextoModel>()
+        val captor = argumentCaptor<ModelContexto>()
         verify(repository).save(captor.capture())
         assertEquals("academico", captor.firstValue.codigo)
     }
@@ -104,11 +104,11 @@ class ServiceContextoImplementationTest {
     @Disabled("Ativar quando toCodigo() remover acentos")
     @Test
     fun `toCreate gera codigo sem acento`() {
-        whenever(repository.save(any<ContextoModel>())).thenAnswer { it.arguments[0] }
+        whenever(repository.save(any<ModelContexto>())).thenAnswer { it.arguments[0] }
 
         service.toCreate("Acadêmico")
 
-        val captor = argumentCaptor<ContextoModel>()
+        val captor = argumentCaptor<ModelContexto>()
         verify(repository).save(captor.capture())
         assertEquals("academico", captor.firstValue.codigo)
     }

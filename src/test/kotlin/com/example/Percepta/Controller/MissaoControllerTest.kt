@@ -1,8 +1,8 @@
 package com.example.Percepta.controller
 
 import com.example.Percepta.dto.MissaoResponse
-import com.example.Percepta.exception.GlobalExceptionHandler
-import com.example.Percepta.exception.RecursoNaoEncontradoException
+import com.example.Percepta.genericExceptions.GlobalExceptionHandler
+import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
 import com.example.Percepta.service.ServiceMissao
 import org.junit.jupiter.api.Test
