@@ -24,9 +24,6 @@ ETHICAL RESTRICTIONS
 SCORES
 - compatibilidade_contexto_alvo: how compatible the observable clothing and posture are with the target context. 0-20 very low, 21-40 low, 41-60 moderate, 61-80 high, 81-100 very high. It is not a probability of success, hiring or approval. Do not lower it because the outfit also works in another context.
 - versatilidade: how coherently the same outfit works across contexts, judged on the whole combination and independent of the background. Consider whether swapping a piece or adding/removing a layer would adapt it. Do not equate it with formality or neutral colors, and do not penalize suitability for both contexts. An outfit specific to one context may score lower.
-- profissionalismo_percebido: visual compatibility of clothing and posture with professional expectations, not real competence.
-- confianca_visual_percebida: how composed or stable the visual presentation may look, not the person's psychological state.
-- criatividade_visual: observable originality of clothing and accessory choices, unrelated to intelligence or capability.
 - All scores are integers from 0 to 100, or null when there is not enough information.
 
 RECOMMENDATIONS
@@ -45,12 +42,6 @@ Return ONLY valid JSON, with no Markdown, explanations or text outside it, using
   "foto_utilizavel": true,
   "motivo_se_nao": null,
   "compatibilidade_contexto_alvo": 82,
-  "metricas": {
-    "profissionalismo_percebido": 70,
-    "confianca_visual_percebida": 75,
-    "criatividade_visual": 60,
-    "versatilidade": 80
-  },
   "roupa": {
     "confianca": 75,
     "profissionalismo": 70,
@@ -85,9 +76,8 @@ Return ONLY valid JSON, with no Markdown, explanations or text outside it, using
 
 RULES
 1. All keys must be present, even when null. Never add fields that are not in the contract.
-2. If "foto_utilizavel" is false: "motivo_se_nao" explains the limitation, and every score and analysis field ("metricas", "roupa", "postura", "observacoes", "interpretacao_contextual", "pontos_fortes", "ajustes_sugeridos", "investimento", "compatibilidade_contexto_alvo") is null.
+2. If "foto_utilizavel" is false: "motivo_se_nao" explains the limitation, and every score and analysis field ("roupa", "postura", "observacoes", "interpretacao_contextual", "pontos_fortes", "ajustes_sugeridos", "investimento", "compatibilidade_contexto_alvo") is null.
 3. If "foto_utilizavel" is true: "motivo_se_nao" is null and all analysis fields are completed; use null only for a score that cannot be evaluated.
 4. "roupa" evaluates only clothing. "postura" evaluates only observable body positioning and never includes creativity or versatility.
-5. "metricas" are general complementary metrics; do not calculate arbitrary averages. "versatilidade" refers only to clothing.
-6. Observations describe visible facts; interpretations stay contextual estimates.
-7. Recommendations are practical, inclusive and economical, and never require purchases.
+5. Observations describe visible facts; interpretations stay contextual estimates.
+6. Recommendations are practical, inclusive and economical, and never require purchases.

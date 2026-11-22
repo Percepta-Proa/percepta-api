@@ -4,8 +4,6 @@ import com.example.Percepta.controller.ControllerAnalise
 import com.example.Percepta.dto.AnaliseResponse
 import com.example.Percepta.ia.dto.EstadoPrincipal
 import com.example.Percepta.service.ServiceAnalise
-import com.example.Percepta.service.ServiceContexto
-import com.example.Percepta.service.ServiceObjetivo
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
@@ -21,11 +19,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 class AnaliseControllerTest {
     private val service = mock<ServiceAnalise>()
     private val mockMvc = MockMvcBuilders.standaloneSetup(
-        ControllerAnalise(
-            service,
-            mock<ServiceContexto>(),
-            mock<ServiceObjetivo>()
-        )
+        ControllerAnalise(service)
     ).build()
 
     @Test

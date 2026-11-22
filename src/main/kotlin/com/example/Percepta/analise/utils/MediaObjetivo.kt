@@ -3,6 +3,7 @@ package com.example.Percepta.service
 import com.example.Percepta.ia.dto.EstadoPrincipal
 import com.example.Percepta.ia.dto.NotasPostura
 import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.RespostaIa
 import com.example.Percepta.ia.dto.SituacaoDimensao
 import com.example.Percepta.ia.dto.SituacaoObjetivo
 
@@ -15,6 +16,18 @@ data class MediasDimensao(
     val confianca: Double?,
     val profissionalismo: Double?,
     val criatividade: Double?
+)
+
+data class Derivados(
+    val medias: MediasDimensao,
+    val estado: EstadoPrincipal,
+    val situacao: SituacaoObjetivo?
+)
+
+private val ORDEM_DESEMPATE = listOf(
+    EstadoPrincipal.CONFIANCA,
+    EstadoPrincipal.PROFISSIONALISMO,
+    EstadoPrincipal.CRIATIVIDADE
 )
 
 fun calcularMediasObjetivo(
@@ -36,7 +49,7 @@ fun extrairNotasObjetivo(
         "criatividade" -> notasRoupa?.criatividade to notasPostura?.criatividade
         else -> throw IllegalArgumentException(
             "Código de objetivo desconhecido: '$codigoObjetivo'. " +
-                "Valores aceitos: confianca, profissionalismo, criatividade."
+                    "Valores aceitos: confianca, profissionalismo, criatividade."
         )
     }
 
@@ -70,10 +83,18 @@ private fun Iterable<Int?>.mediaIgnorandoNulos(): Double? {
     return notasValidas.takeIf { it.isNotEmpty() }?.average()
 }
 
+fun estadoDoObjetivo(codigo: String): EstadoPrincipal? = when (codigo.trim().lowercase()) {
+    "confianca" -> EstadoPrincipal.CONFIANCA
+    "profissionalismo" -> EstadoPrincipal.PROFISSIONALISMO
+    "criatividade" -> EstadoPrincipal.CRIATIVIDADE
+    else -> null
+}
+
 fun calcularEstadoPrincipal(
     mediaConfianca: Double?,
     mediaProfissionalismo: Double?,
-    mediaCriatividade: Double?
+    mediaCriatividade: Double?,
+    objetivo: EstadoPrincipal? = null
 ): EstadoPrincipal {
     val medias = mapOf(
         EstadoPrincipal.CONFIANCA to mediaConfianca,
@@ -83,6 +104,30 @@ fun calcularEstadoPrincipal(
     val maiorMedia = medias.values.filterNotNull().maxOrNull() ?: return EstadoPrincipal.OUTRO
     if (maiorMedia < 41) return EstadoPrincipal.OUTRO
 
-    val estadosComMaiorMedia = medias.filterValues { it == maiorMedia }.keys
-    return estadosComMaiorMedia.singleOrNull() ?: EstadoPrincipal.OUTRO
+    val topo = ORDEM_DESEMPATE.filter { medias[it] == maiorMedia }
+    return if (objetivo != null && objetivo in topo) objetivo else topo.first()
+}
+
+fun derivar(objetivoCodigo: String, resposta: RespostaIa?): Derivados {
+    if (resposta == null || !resposta.fotoUtilizavel) {
+        return Derivados(MediasDimensao(null, null, null), EstadoPrincipal.OUTRO, null)
+    }
+
+    val medias = calcularMediasDimensao(resposta.roupa, resposta.postura)
+    val objetivo = estadoDoObjetivo(objetivoCodigo)
+
+    return Derivados(
+        medias = medias,
+        estado = calcularEstadoPrincipal(
+            medias.confianca,
+            medias.profissionalismo,
+            medias.criatividade,
+            objetivo
+        ),
+        situacao = objetivo?.let {
+            calcularSituacaoObjetivo(
+                extrairNotasObjetivo(objetivoCodigo, resposta.roupa, resposta.postura)
+            )
+        }
+    )
 }

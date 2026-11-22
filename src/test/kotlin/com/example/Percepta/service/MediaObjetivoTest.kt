@@ -3,6 +3,7 @@ package com.example.Percepta.service
 import com.example.Percepta.ia.dto.EstadoPrincipal
 import com.example.Percepta.ia.dto.NotasPostura
 import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.RespostaIa
 import com.example.Percepta.ia.dto.SituacaoDimensao
 import com.example.Percepta.ia.dto.SituacaoObjetivo
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -56,7 +57,7 @@ class MediaObjetivoTest {
 
         assertEquals(
             "Código de objetivo desconhecido: 'objetivo-inexistente'. " +
-                "Valores aceitos: confianca, profissionalismo, criatividade.",
+                    "Valores aceitos: confianca, profissionalismo, criatividade.",
             erro.message
         )
     }
@@ -125,10 +126,125 @@ class MediaObjetivoTest {
     }
 
     @Test
-    fun `retorna outro quando ha empate na maior media`() {
+    fun `desempata por confianca profissionalismo criatividade quando nao ha objetivo`() {
+        assertEquals(EstadoPrincipal.CONFIANCA, calcularEstadoPrincipal(60.0, 60.0, 20.0))
+        assertEquals(EstadoPrincipal.PROFISSIONALISMO, calcularEstadoPrincipal(20.0, 60.0, 60.0))
+        assertEquals(EstadoPrincipal.CONFIANCA, calcularEstadoPrincipal(60.0, 60.0, 60.0))
+    }
+
+    @Test
+    fun `desempata pelo objetivo do usuario quando ele esta entre os empatados`() {
+        assertEquals(
+            EstadoPrincipal.PROFISSIONALISMO,
+            calcularEstadoPrincipal(60.0, 60.0, 20.0, EstadoPrincipal.PROFISSIONALISMO)
+        )
+        assertEquals(
+            EstadoPrincipal.CRIATIVIDADE,
+            calcularEstadoPrincipal(85.0, 50.0, 85.0, EstadoPrincipal.CRIATIVIDADE)
+        )
+    }
+
+    @Test
+    fun `ignora o objetivo quando ele nao esta entre os empatados`() {
+        assertEquals(
+            EstadoPrincipal.CONFIANCA,
+            calcularEstadoPrincipal(60.0, 60.0, 20.0, EstadoPrincipal.CRIATIVIDADE)
+        )
+    }
+
+    @Test
+    fun `objetivo nao altera o resultado quando nao ha empate`() {
+        assertEquals(
+            EstadoPrincipal.CRIATIVIDADE,
+            calcularEstadoPrincipal(50.0, 60.0, 85.0, EstadoPrincipal.CONFIANCA)
+        )
+    }
+
+    @Test
+    fun `objetivo nao evita outro quando a maior media fica abaixo de 41`() {
         assertEquals(
             EstadoPrincipal.OUTRO,
-            calcularEstadoPrincipal(60.0, 60.0, 20.0)
+            calcularEstadoPrincipal(40.0, 40.0, null, EstadoPrincipal.CONFIANCA)
         )
+    }
+
+    @Test
+    fun `mapeia o codigo do objetivo para o estado`() {
+        assertEquals(EstadoPrincipal.CONFIANCA, estadoDoObjetivo("confianca"))
+        assertEquals(EstadoPrincipal.PROFISSIONALISMO, estadoDoObjetivo(" Profissionalismo "))
+        assertEquals(EstadoPrincipal.CRIATIVIDADE, estadoDoObjetivo("CRIATIVIDADE"))
+        assertNull(estadoDoObjetivo("trabalho"))
+    }
+
+    @Test
+    fun `calcula as medias por dimensao ignorando notas nulas`() {
+        val medias = calcularMediasDimensao(
+            NotasRoupa(confianca = 78, profissionalismo = 64, criatividade = 85, versatilidade = 70),
+            NotasPostura(confianca = 55, profissionalismo = 60, criatividade = null)
+        )
+
+        assertEquals(66.5, medias.confianca)
+        assertEquals(62.0, medias.profissionalismo)
+        assertEquals(85.0, medias.criatividade)
+    }
+
+    @Test
+    fun `derivar calcula medias estado e situacao a partir da resposta da ia`() {
+        val resposta = RespostaIa(
+            fotoUtilizavel = true,
+            roupa = NotasRoupa(confianca = 78, profissionalismo = 64, criatividade = 85, versatilidade = 70),
+            postura = NotasPostura(confianca = 55, profissionalismo = 60, criatividade = null)
+        )
+
+        val derivados = derivar("confianca", resposta)
+
+        assertEquals(66.5, derivados.medias.confianca)
+        assertEquals(EstadoPrincipal.CRIATIVIDADE, derivados.estado)
+        assertEquals(
+            SituacaoObjetivo(roupa = SituacaoDimensao.PERTO, postura = SituacaoDimensao.A_CAMINHO),
+            derivados.situacao
+        )
+    }
+
+    @Test
+    fun `derivar usa o objetivo para desempatar o estado`() {
+        val resposta = RespostaIa(
+            fotoUtilizavel = true,
+            roupa = NotasRoupa(confianca = 60, profissionalismo = 60, criatividade = 20, versatilidade = 50),
+            postura = NotasPostura(confianca = 60, profissionalismo = 60, criatividade = null)
+        )
+
+        assertEquals(EstadoPrincipal.CONFIANCA, derivar("confianca", resposta).estado)
+        assertEquals(EstadoPrincipal.PROFISSIONALISMO, derivar("profissionalismo", resposta).estado)
+    }
+
+    @Test
+    fun `derivar retorna outro e situacao nula para foto inutilizavel ou ausente`() {
+        val esperado = Derivados(MediasDimensao(null, null, null), EstadoPrincipal.OUTRO, null)
+
+        assertEquals(esperado, derivar("confianca", RespostaIa(fotoUtilizavel = false)))
+        assertEquals(esperado, derivar("confianca", null))
+    }
+
+    @Test
+    fun `derivar retorna outro quando a resposta utilizavel nao tem notas`() {
+        val derivados = derivar("confianca", RespostaIa(fotoUtilizavel = true))
+
+        assertEquals(EstadoPrincipal.OUTRO, derivados.estado)
+        assertEquals(SituacaoObjetivo(roupa = null, postura = null), derivados.situacao)
+    }
+
+    @Test
+    fun `derivar nao falha com codigo de objetivo desconhecido`() {
+        val resposta = RespostaIa(
+            fotoUtilizavel = true,
+            roupa = NotasRoupa(confianca = 70, profissionalismo = 50, criatividade = 40, versatilidade = 60),
+            postura = NotasPostura(confianca = 70, profissionalismo = 50, criatividade = null)
+        )
+
+        val derivados = derivar("trabalho", resposta)
+
+        assertEquals(EstadoPrincipal.CONFIANCA, derivados.estado)
+        assertNull(derivados.situacao)
     }
 }

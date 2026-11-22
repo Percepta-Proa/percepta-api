@@ -10,9 +10,11 @@ import com.example.Percepta.repository.RepositoryContextoMongo
 import com.example.Percepta.repository.RepositoryObjetivoMongo
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.dto.AnaliseRequest
-import com.example.Percepta.ia.dto.EstadoPrincipal
+import com.example.Percepta.dto.InvestimentoResponse
+import com.example.Percepta.dto.MetricasResponse
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
+import kotlin.math.roundToInt
 
 @Service
 class ServiceAnalise(
@@ -46,21 +48,11 @@ class ServiceAnalise(
             AnaliseRequest(foto, tipoFoto, contexto.nome, objetivo.nome)
         )
 
-        val respostaFinal = if (!respostaIa.fotoUtilizavel) respostaIa else {
-            val m = calcularMediasDimensao(respostaIa.roupa, respostaIa.postura)
-            respostaIa.copy(
-                estadoPrincipal = calcularEstadoPrincipal(m.confianca, m.profissionalismo, m.criatividade),
-                situacaoObjetivo = calcularSituacaoObjetivo(
-                    extrairNotasObjetivo(objetivo.codigo, respostaIa.roupa, respostaIa.postura)
-                )
-            )
-        }
-
         val analiseSalva = repositoryAnalise.save(
             ModelAnalise(
                 objetivo = objetivo,
                 contexto = contexto,
-                respostaIa = respostaFinal
+                respostaIa = respostaIa
             )
         )
 
@@ -81,6 +73,9 @@ class ServiceAnalise(
     }
 
     private fun ModelAnalise.toResponse(): AnaliseResponse {
+        val d = derivar(objetivo.codigo, respostaIa)
+        val respostaUtilizavel = respostaIa?.takeIf { it.fotoUtilizavel }
+
         return AnaliseResponse(
             id = id,
             contextoId = contexto.id,
@@ -92,7 +87,14 @@ class ServiceAnalise(
             compatibilidadeContextoAlvo =
                 respostaIa?.compatibilidadeContextoAlvo,
 
-            metricas = respostaIa?.metricas,
+            metricas = respostaUtilizavel?.let {
+                MetricasResponse(
+                    profissionalismo = d.medias.profissionalismo?.roundToInt(),
+                    confianca = d.medias.confianca?.roundToInt(),
+                    criatividade = d.medias.criatividade?.roundToInt(),
+                    versatilidade = it.roupa?.versatilidade
+                )
+            },
 
             roupa = respostaIa?.roupa,
             postura = respostaIa?.postura,
@@ -101,10 +103,12 @@ class ServiceAnalise(
             interpretacaoContextual = respostaIa?.interpretacaoContextual,
             pontosFortes = respostaIa?.pontosFortes,
             ajustesSugeridos = respostaIa?.ajustesSugeridos,
-            investimento = respostaIa?.investimento,
+            investimento = respostaIa?.investimento?.let {
+                InvestimentoResponse(semCusto = it.semCusto, baixoCusto = it.baixoCusto)
+            },
 
-            estadoPrincipal = respostaIa?.estadoPrincipal ?: EstadoPrincipal.OUTRO,
-            situacaoObjetivo = respostaIa?.situacaoObjetivo
+            estadoPrincipal = d.estado,
+            situacaoObjetivo = d.situacao
         )
     }
 }

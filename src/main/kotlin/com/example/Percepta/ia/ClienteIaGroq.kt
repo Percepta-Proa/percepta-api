@@ -40,7 +40,7 @@ class ClienteIaGroq(
     ): RespostaIa {
         val (foto, tipoFoto, contextoAlvo, objetivoAlvo) = request
         val prompt = lerPrompt("PromptAnalise")
-        val base64 = Base64.getEncoder().encodeToString(foto)
+        val base64 = Base64.getEncoder().encodeToString(foto.bytes)
 
         val conteudo = listOf(
             mapOf(

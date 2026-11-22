@@ -33,6 +33,8 @@ class ServiceMissao(
             )
         }
 
+        val derivados = derivar(analise.objetivo.codigo, resposta)
+
         val request = GerarMissoesRequest(
             objetivo = analise.objetivo.nome,
             contexto = analise.contexto.nome,
@@ -43,8 +45,8 @@ class ServiceMissao(
                 versatilidade = resposta.roupa?.versatilidade,
             ),
             situacaoDoObjetivo =
-                "Roupa: ${resposta.situacaoObjetivo?.roupa}," +
-                        " Postura: ${resposta.situacaoObjetivo?.postura}",
+                "Roupa: ${derivados.situacao?.roupa}," +
+                        " Postura: ${derivados.situacao?.postura}",
             recomendacoes = emptyList(),
             pistas = emptyList(),
             feedback = resposta.interpretacaoContextual.orEmpty(),
@@ -69,7 +71,7 @@ class ServiceMissao(
             throw RecursoNaoEncontradoException("Análise não encontrada")
         }
 
-        return missaoRepository.findByAnaliseId(idAnalise.toString())
+        return missaoRepository.findByAnaliseId(idAnalise)
     }
 
     fun concluir(id: String): MissaoResponse {
@@ -78,7 +80,7 @@ class ServiceMissao(
 
         if (missao.estado == EstadoMissao.CONCLUIDA) {
             return missao.toResponse()
-}
+        }
 
         val atualizada = missao.copy(
             estado = EstadoMissao.CONCLUIDA,
@@ -89,7 +91,7 @@ class ServiceMissao(
     }
 
     private fun Missao.toResponse() = MissaoResponse(
-        id = requireNotNull(id),
+        id = id,
         analiseId = analiseId,
         titulo = titulo,
         estado = estado,
@@ -98,4 +100,4 @@ class ServiceMissao(
         concluida = concluidaEm != null,
         concluidaEm = concluidaEm
     )
-    }
+}
