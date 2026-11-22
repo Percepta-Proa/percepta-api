@@ -22,7 +22,6 @@ class DataSeeder(
     private fun seedContextos() {
         listOf(
             "profissional" to "Profissional",
-            "social" to "Social",
             "academico" to "Acadêmico"
         ).forEach { (codigo, nome) ->
             if (!contextos.existsByCodigo(codigo)) {

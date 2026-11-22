@@ -6,6 +6,7 @@ Back-end do Percepta, app de imagem pessoal que analisa a foto do usuário
 MongoDB e Gradle.
 
 O contrato dos endpoints (o que o app envia e recebe) está em [`docs.md`](docs.md).
+As orientações para configurar a integração real com Groq estão em [`docs-groq.md`](docs-groq.md).
 
 ## Pré-requisitos
 
@@ -78,8 +79,8 @@ ainda não existe, então pode subir quantas vezes quiser sem duplicar.
 | Contextos    | Objetivos          |
 |--------------|--------------------|
 | profissional | confianca          |
-| social       | profissionalismo   |
-| academico    | criatividade       |
+| academico    | profissionalismo   |
+|              | criatividade       |
 
 Para conferir no `mongosh`:
 

@@ -23,7 +23,6 @@ class GerarListarMissoesTest {
     private val service = ServiceMissao(
         analiseRepository, missaoRepository, clienteIa
     )
-
     private val mvc = MockMvcBuilders
         .standaloneSetup(MissaoController(service))
         .setControllerAdvice(GlobalExceptionHandler())

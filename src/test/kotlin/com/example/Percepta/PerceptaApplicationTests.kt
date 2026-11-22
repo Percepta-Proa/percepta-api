@@ -9,5 +9,4 @@ class PerceptaApplicationTests {
 	@Test
 	fun contextLoads() {
 	}
-
 }

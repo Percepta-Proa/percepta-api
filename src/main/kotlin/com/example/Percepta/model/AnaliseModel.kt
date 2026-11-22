@@ -9,14 +9,13 @@ import java.util.UUID
 @Document("analises")
 data class AnaliseModel(
     @Id
-    val id: UUID? = null,
+    val id: String = UUID.randomUUID().toString(),
     val objetivo: ObjetivoModel,
     val contexto: ContextoModel,
     val resultado: Resultado? = null,
     val ilustracao: String? = null,
     val estadoPrincipal: EstadoPrincipal? = null,
-    val analiseOrigemId: UUID? = null,
+    val analiseOrigemId: String? = null,
     val criadaEm: Instant = Instant.now(),
     val respostaIa: RespostaIa? = null
-
 )

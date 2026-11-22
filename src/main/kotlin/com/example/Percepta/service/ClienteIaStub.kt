@@ -10,9 +10,15 @@ import com.example.Percepta.dto.RespostaIa
 import com.example.Percepta.dto.SituacaoObjetivo
 import com.example.Percepta.dto.SituacaoDimensao
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Service
 
 @Service
+@ConditionalOnProperty(
+    name = ["percepta.ia.provider"],
+    havingValue = "stub",
+    matchIfMissing = true
+)
 class ClienteIaStub(
     @Value("\${percepta.ia.stub.foto-utilizavel:true}")
     private val fotoUtilizavel: Boolean

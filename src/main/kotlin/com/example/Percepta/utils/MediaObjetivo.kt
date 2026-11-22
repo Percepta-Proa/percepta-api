@@ -27,7 +27,7 @@ fun extrairNotasObjetivo(
     val notasPorObjetivo = when (codigoObjetivo.trim().lowercase()) {
         "confianca" -> notasRoupa?.confianca to notasPostura?.confianca
         "profissionalismo" -> notasRoupa?.profissionalismo to notasPostura?.profissionalismo
-        "criatividade" -> notasRoupa?.criatividade to notasPostura?.criatividade
+        "criatividade" -> notasRoupa?.criatividade to notasPostura?.confianca
         else -> throw IllegalArgumentException(
             "Código de objetivo desconhecido: '$codigoObjetivo'. " +
                 "Valores aceitos: confianca, profissionalismo, criatividade."
@@ -42,8 +42,8 @@ fun extrairNotasObjetivo(
 
 fun calcularSituacaoDimensao(media: Double?): SituacaoDimensao? = media?.let {
     when {
-        it <= 33 -> SituacaoDimensao.PERTO
-        it <= 66 -> SituacaoDimensao.A_CAMINHO
+        it >= 67 -> SituacaoDimensao.PERTO
+        it >= 34 -> SituacaoDimensao.A_CAMINHO
         else -> SituacaoDimensao.LONGE
     }
 }

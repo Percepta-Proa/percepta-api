@@ -1,54 +1,137 @@
 package com.example.Percepta.dto
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(name = "RespostaIa", description = "Resultado retornado pelo serviço de análise de imagem")
+@Schema(name = "RespostaIa", description = "Dados retornados pela IA na análise visual")
 data class RespostaIa(
-    @field:Schema(description = "Indica se a foto pôde ser avaliada", example = "true")
+    @JsonProperty("foto_utilizavel")
     val fotoUtilizavel: Boolean,
-    @field:Schema(description = "Motivo da inutilização da foto, se aplicável", nullable = true)
-    val motivoSeNao: String?,
-    @field:Schema(description = "Notas da roupa", nullable = true)
-    val roupa: NotasRoupa?,
-    @field:Schema(description = "Notas da postura", nullable = true)
-    val postura: NotasPostura?,
-    @field:Schema(description = "Compatibilidade com o contexto, de 0 a 100", minimum = "0", maximum = "100", nullable = true)
-    val compatibilidade: Int?,
-    @field:Schema(description = "Feedback curto em português do Brasil", nullable = true)
-    val feedback: String?,
-    @field:Schema(description = "Objetivo com maior média entre roupa e postura, ou OUTRO")
-    val estadoPrincipal: EstadoPrincipal,
-    @field:Schema(description = "Situação da roupa e postura em relação ao objetivo", nullable = true)
-    val situacaoObjetivo: SituacaoObjetivo?
+
+    @JsonProperty("motivo_se_nao")
+    val motivoSeNao: String? = null,
+
+    @JsonProperty("compatibilidade_contexto_alvo")
+    val compatibilidadeContextoAlvo: Int? = null,
+
+    @JsonProperty("compatibilidade")
+    val compatibilidade: Int? = compatibilidadeContextoAlvo,
+
+    @JsonProperty("feedback")
+    val feedback: String? = null,
+
+    @JsonProperty("metricas")
+    val metricas: MetricasAnalise? = null,
+
+    @JsonProperty("roupa")
+    val roupa: NotasRoupa? = null,
+
+    @JsonProperty("postura")
+    val postura: NotasPostura? = null,
+
+    @JsonProperty("observacoes")
+    val observacoes: Observacoes? = null,
+
+    @JsonProperty("interpretacao_contextual")
+    val interpretacaoContextual: String? = null,
+
+    @JsonProperty("pontos_fortes")
+    val pontosFortes: List<String>? = null,
+
+    @JsonProperty("ajustes_sugeridos")
+    val ajustesSugeridos: AjustesSugeridos? = null,
+
+    @JsonProperty("investimento")
+    val investimento: Investimento? = null,
+
+    @JsonProperty("estado_principal")
+    val estadoPrincipal: EstadoPrincipal = EstadoPrincipal.OUTRO,
+
+    @JsonProperty("situacao_objetivo")
+    val situacaoObjetivo: SituacaoObjetivo? = null
 )
 
-@Schema(name = "NotasRoupa", description = "Notas da roupa, de 0 a 100; valores nulos indicam informação insuficiente")
-data class NotasRoupa(
-    @field:Schema(description = "Nota de confiança", example = "78", minimum = "0", maximum = "100", nullable = true)
-    val confianca: Int?,
-    @field:Schema(description = "Nota de profissionalismo", example = "64", minimum = "0", maximum = "100", nullable = true)
-    val profissionalismo: Int?,
-    @field:Schema(description = "Nota de criatividade", example = "85", minimum = "0", maximum = "100", nullable = true)
-    val criatividade: Int?,
-    @field:Schema(description = "Nota de versatilidade", example = "70", minimum = "0", maximum = "100", nullable = true)
+@Schema(name = "MetricasAnalise", description = "Métricas gerais da apresentação visual")
+data class MetricasAnalise(
+    @JsonProperty("profissionalismo_percebido")
+    val profissionalismoPercebido: Int?,
+
+    @JsonProperty("confianca_visual_percebida")
+    val confiancaVisualPercebida: Int?,
+
+    @JsonProperty("criatividade_visual")
+    val criatividadeVisual: Int?,
+
+    @JsonProperty("versatilidade")
     val versatilidade: Int?
 )
 
-@Schema(name = "NotasPostura", description = "Notas da postura, de 0 a 100; valores nulos indicam informação insuficiente")
-data class NotasPostura(
-    @field:Schema(description = "Nota de confiança", example = "55", minimum = "0", maximum = "100", nullable = true)
+@Schema(name = "NotasRoupa", description = "Notas observáveis relacionadas à roupa")
+data class NotasRoupa(
+    @JsonProperty("confianca")
     val confianca: Int?,
-    @field:Schema(description = "Nota de profissionalismo", example = "60", minimum = "0", maximum = "100", nullable = true)
+
+    @JsonProperty("profissionalismo")
     val profissionalismo: Int?,
-    @field:Schema(description = "Nota de criatividade", minimum = "0", maximum = "100", nullable = true)
-    val criatividade: Int?
+
+    @JsonProperty("criatividade")
+    val criatividade: Int?,
+
+    @JsonProperty("versatilidade")
+    val versatilidade: Int?
 )
 
-@Schema(name = "SituacaoObjetivo", description = "Distância de cada dimensão em relação ao objetivo")
+@Schema(name = "NotasPostura", description = "Notas observáveis relacionadas à postura")
+data class NotasPostura(
+    @JsonProperty("confianca")
+    val confianca: Int?,
+
+    @JsonProperty("profissionalismo")
+    val profissionalismo: Int?,
+
+    @JsonProperty("criatividade")
+    val criatividade: Int? = null
+)
+
+@Schema(name = "Observacoes", description = "Observações visuais separadas por elemento")
+data class Observacoes(
+    @JsonProperty("roupa")
+    val roupa: List<String>,
+
+    @JsonProperty("postura")
+    val postura: List<String>
+)
+
+@Schema(name = "AjustesSugeridos", description = "Ajustes sugeridos separados por elemento")
+data class AjustesSugeridos(
+    @JsonProperty("roupa")
+    val roupa: List<String>,
+
+    @JsonProperty("postura")
+    val postura: List<String>
+)
+
+@Schema(name = "Investimento", description = "Alternativas de melhoria conforme o investimento")
+data class Investimento(
+    @JsonProperty("sem_custo")
+    val semCusto: AlternativaInvestimento,
+
+    @JsonProperty("baixo_custo")
+    val baixoCusto: AlternativaInvestimento
+)
+
+@Schema(name = "AlternativaInvestimento")
+data class AlternativaInvestimento(
+    @JsonProperty("descricao")
+    val descricao: String,
+
+    @JsonProperty("prioridade")
+    val prioridade: String
+)
+
+@Schema(name = "SituacaoObjetivo", description = "Situação calculada pelo backend")
 data class SituacaoObjetivo(
-    @field:Schema(description = "Situação da roupa em relação ao objetivo", nullable = true)
     val roupa: SituacaoDimensao?,
-    @field:Schema(description = "Situação da postura em relação ao objetivo", nullable = true)
     val postura: SituacaoDimensao?
 )
 
@@ -60,9 +143,10 @@ enum class EstadoPrincipal {
     OUTRO
 }
 
-@Schema(description = "Proximidade da dimensão em relação ao objetivo")
+@Schema(description = "Proximidade da dimensão em relação à meta")
 enum class SituacaoDimensao {
     LONGE,
     A_CAMINHO,
-    PERTO
+    PERTO,
+    ATINGIDO
 }

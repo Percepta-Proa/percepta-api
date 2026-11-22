@@ -49,7 +49,6 @@ class ServiceAnalise(
         )
         val analiseSalva = repositoryAnalise.save(
             AnaliseModel(
-                id = UUID.randomUUID(),
                 objetivo = objetivo,
                 contexto = contexto,
                 respostaIa = respostaIa
@@ -63,12 +62,24 @@ class ServiceAnalise(
             id = id.toString(),
             contextoId = contexto.id,
             objetivoId = objetivo.id,
+
             fotoUtilizavel = respostaIa.fotoUtilizavel,
             motivoSeNao = respostaIa.motivoSeNao,
+
+            compatibilidadeContextoAlvo =
+                respostaIa.compatibilidadeContextoAlvo,
+
+            metricas = respostaIa.metricas,
+
             roupa = respostaIa.roupa,
             postura = respostaIa.postura,
-            compatibilidade = respostaIa.compatibilidade,
-            feedback = respostaIa.feedback,
+
+            observacoes = respostaIa.observacoes,
+            interpretacaoContextual = respostaIa.interpretacaoContextual,
+            pontosFortes = respostaIa.pontosFortes,
+            ajustesSugeridos = respostaIa.ajustesSugeridos,
+            investimento = respostaIa.investimento,
+
             estadoPrincipal = respostaIa.estadoPrincipal,
             situacaoObjetivo = respostaIa.situacaoObjetivo
         )
