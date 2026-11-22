@@ -1,7 +1,7 @@
 package com.example.Percepta.service
 
-import com.example.Percepta.analise.repository.RepositoryAnaliseMongo
-import com.example.Percepta.exception.RecursoNaoEncontradoException
+import com.example.Percepta.analise.repository.RepositoryMongoAnalise
+import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
 import com.example.Percepta.model.Missao
 import com.example.Percepta.repository.MissaoRepository
@@ -19,7 +19,7 @@ class MissaoServiceTest {
 
     // Repository FALSO (dublê). Não toca no banco.
     private val repository: MissaoRepository = mock(MissaoRepository::class.java)
-    private val analiseRepository: RepositoryAnaliseMongo = mock(RepositoryAnaliseMongo::class.java)
+    private val analiseRepository: RepositoryMongoAnalise = mock(RepositoryMongoAnalise::class.java)
     private val clienteIa: ClienteIa = mock(ClienteIa::class.java)
 
     // Service REAL, recebendo o repository falso.

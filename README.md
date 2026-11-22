@@ -73,7 +73,7 @@ A API sobe em `http://localhost:8080`. Para parar, use `Ctrl+C`.
 ## 4. Seed (dados iniciais)
 
 Ao iniciar, a aplicação cria automaticamente os catálogos abaixo. Não existe
-comando separado: o `DataSeeder` roda a cada inicialização e só insere o que
+comando separado: o `ContextoObjetivoSeed` roda a cada inicialização e só insere o que
 ainda não existe, então pode subir quantas vezes quiser sem duplicar.
 
 | Contextos    | Objetivos          |

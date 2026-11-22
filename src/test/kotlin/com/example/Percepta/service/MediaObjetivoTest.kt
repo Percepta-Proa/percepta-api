@@ -1,10 +1,10 @@
 package com.example.Percepta.service
 
-import com.example.Percepta.dto.EstadoPrincipal
-import com.example.Percepta.dto.NotasPostura
-import com.example.Percepta.dto.NotasRoupa
-import com.example.Percepta.dto.SituacaoDimensao
-import com.example.Percepta.dto.SituacaoObjetivo
+import com.example.Percepta.ia.dto.EstadoPrincipal
+import com.example.Percepta.ia.dto.NotasPostura
+import com.example.Percepta.ia.dto.NotasRoupa
+import com.example.Percepta.ia.dto.SituacaoDimensao
+import com.example.Percepta.ia.dto.SituacaoObjetivo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -63,12 +63,12 @@ class MediaObjetivoTest {
 
     @Test
     fun `classifica a situacao da dimensao pelos limites definidos`() {
-        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(0.0))
-        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(33.0))
-        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(33.1))
-        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(66.0))
-        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(66.1))
-        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(100.0))
+        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(0.0))
+        assertEquals(SituacaoDimensao.LONGE, calcularSituacaoDimensao(33.0))
+        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(34.0))
+        assertEquals(SituacaoDimensao.A_CAMINHO, calcularSituacaoDimensao(66.9))
+        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(67.0))
+        assertEquals(SituacaoDimensao.PERTO, calcularSituacaoDimensao(100.0))
         assertNull(calcularSituacaoDimensao(null))
     }
 
@@ -79,7 +79,7 @@ class MediaObjetivoTest {
                 roupa = SituacaoDimensao.PERTO,
                 postura = null
             ),
-            calcularSituacaoObjetivo(MediasObjetivo(roupa = 20.0, postura = null))
+            calcularSituacaoObjetivo(MediasObjetivo(roupa = 80.0, postura = null))
         )
     }
 
@@ -98,7 +98,7 @@ class MediaObjetivoTest {
                 roupa = SituacaoDimensao.PERTO,
                 postura = SituacaoDimensao.LONGE
             ),
-            calcularSituacaoObjetivo(MediasObjetivo(roupa = 20.0, postura = 80.0))
+            calcularSituacaoObjetivo(MediasObjetivo(roupa = 80.0, postura = 20.0))
         )
     }
 

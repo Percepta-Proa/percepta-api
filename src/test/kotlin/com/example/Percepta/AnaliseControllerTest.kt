@@ -1,8 +1,8 @@
 package com.example.Percepta
 
-import com.example.Percepta.controller.AnaliseController
+import com.example.Percepta.controller.ControllerAnalise
 import com.example.Percepta.dto.AnaliseResponse
-import com.example.Percepta.dto.EstadoPrincipal
+import com.example.Percepta.ia.dto.EstadoPrincipal
 import com.example.Percepta.service.ServiceAnalise
 import com.example.Percepta.service.ServiceContexto
 import com.example.Percepta.service.ServiceObjetivo
@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 class AnaliseControllerTest {
     private val service = mock<ServiceAnalise>()
     private val mockMvc = MockMvcBuilders.standaloneSetup(
-        AnaliseController(
+        ControllerAnalise(
             service,
             mock<ServiceContexto>(),
             mock<ServiceObjetivo>()

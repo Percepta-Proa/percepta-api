@@ -1,8 +1,8 @@
 package com.example.Percepta
 
-import com.example.Percepta.analise.repository.RepositoryAnaliseMongo
+import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.controller.MissaoController
-import com.example.Percepta.exception.GlobalExceptionHandler
+import com.example.Percepta.genericExceptions.GlobalExceptionHandler
 import com.example.Percepta.model.*
 import com.example.Percepta.repository.MissaoRepository
 import com.example.Percepta.service.*
@@ -16,7 +16,7 @@ import java.util.UUID
 
 class GerarListarMissoesTest {
 
-    private val analiseRepository = mock<RepositoryAnaliseMongo>()
+    private val analiseRepository = mock<RepositoryMongoAnalise>()
     private val missaoRepository = mock<MissaoRepository>()
     private val clienteIa = ClienteIaStub(true)
 
@@ -28,7 +28,7 @@ class GerarListarMissoesTest {
         .setControllerAdvice(GlobalExceptionHandler())
         .build()
 
-    private val id = UUID.randomUUID()
+    private val id = UUID.randomUUID().toString()
     private val rota = "/api/analises/$id/missoes"
 
     private fun prepararAnalise(utilizavel: Boolean) {
@@ -39,13 +39,13 @@ class GerarListarMissoesTest {
             "Confiança"
         )
 
-        val analise = AnaliseModel(
+        val analise = ModelAnalise(
             id = id,
             objetivo = ObjetivoModel(
                 nome = "Confiança",
                 codigo = "confianca"
             ),
-            contexto = ContextoModel(
+            contexto = ModelContexto(
                 nome = "Profissional",
                 codigo = "profissional"
             ),
@@ -68,7 +68,7 @@ class GerarListarMissoesTest {
                 it.getArgument<Iterable<Missao>>(0).toList()
             }
 
-        mvc.perform(post(rota))
+        mvc.perform(post("/api/missoes/gerar/$id"))
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.length()").value(3))
             .andExpect(jsonPath("$[0].concluida").value(false))
@@ -81,16 +81,16 @@ class GerarListarMissoesTest {
         prepararAnalise(true)
 
         val missao = Missao(
-            analiseId = id.toString(),
+            analiseId = id,
             titulo = "Postura",
             descricao = "Melhore sua postura",
             orientacaoPratica = "Pratique no espelho"
         )
 
-        whenever(missaoRepository.findByAnaliseId(id.toString()))
+        whenever(missaoRepository.findByAnaliseId(id))
             .thenReturn(listOf(missao))
 
-        mvc.perform(get(rota))
+        mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(1))
     }
@@ -99,10 +99,10 @@ class GerarListarMissoesTest {
     fun deveRetornarListaVazia() {
         prepararAnalise(true)
 
-        whenever(missaoRepository.findByAnaliseId(id.toString()))
+        whenever(missaoRepository.findByAnaliseId(id))
             .thenReturn(emptyList())
 
-        mvc.perform(get(rota))
+        mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(0))
     }
@@ -112,10 +112,10 @@ class GerarListarMissoesTest {
         whenever(analiseRepository.findById(id))
             .thenReturn(Optional.empty())
 
-        mvc.perform(post(rota))
+        mvc.perform(post("/api/missoes/gerar/$id"))
             .andExpect(status().isNotFound)
 
-        mvc.perform(get(rota))
+        mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isNotFound)
     }
 
@@ -123,7 +123,7 @@ class GerarListarMissoesTest {
     fun deveRetornar422() {
         prepararAnalise(false)
 
-        mvc.perform(post(rota))
+        mvc.perform(post("/api/missoes/gerar/$id"))
             .andExpect(status().isUnprocessableEntity)
 
         verifyNoInteractions(missaoRepository)
