@@ -4,7 +4,7 @@ import com.example.Percepta.dto.MissaoResponse
 import com.example.Percepta.service.ServiceMissao
 import org.springframework.web.bind.annotation.*
 import org.springframework.http.HttpStatus
-import com.example.Percepta.model.Missao
+import com.example.Percepta.model.ModelMissao
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
@@ -66,16 +66,16 @@ class MissaoController(
             .map { converter(it) }
     }
 
-    private fun converter(missao: Missao): MissaoResponse {
+    private fun converter(modelMissao: ModelMissao): MissaoResponse {
         return MissaoResponse(
-            id = missao.id,
-            analiseId = missao.analiseId,
-            titulo = missao.titulo,
-            estado = missao.estado,
-            descricao = missao.descricao,
-            orientacaoPratica = missao.orientacaoPratica,
-            concluida = missao.concluidaEm != null,
-            concluidaEm = missao.concluidaEm
+            id = modelMissao.id,
+            analiseId = modelMissao.analiseId,
+            titulo = modelMissao.titulo,
+            estado = modelMissao.estado,
+            descricao = modelMissao.descricao,
+            orientacaoPratica = modelMissao.orientacaoPratica,
+            concluida = modelMissao.concluidaEm != null,
+            concluidaEm = modelMissao.concluidaEm
         )
     }
 }

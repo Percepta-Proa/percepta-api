@@ -14,6 +14,9 @@ data class AnaliseResponse(
     @field:Schema(description = "Identificador da análise", example = "an_001")
     val id: String,
 
+    @field:Schema(description = "Identificador do usuário", example = "usr_001", nullable = true)
+    val idUsuario: String? = null,
+
     @field:Schema(description = "Identificador do contexto", example = "ctx_001")
     val contextoId: String,
 

@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
-class MissaoControllerTest {
+class ModelMissaoControllerTest {
 
     // Service FALSO: aqui não testamos a regra, só a rota HTTP.
     private val service: ServiceMissao = mock(ServiceMissao::class.java)

@@ -60,7 +60,9 @@ class AnaliseRepositoryTest {
             contexto = contexto,
             estadoPrincipal = EstadoPrincipal.CONFIANTE,
             resultado = resultadoCompleto(),
-            ilustracao = "ilustracao"
+            ilustracao = "ilustracao",
+            idUsuario = "user-1",
+            analiseOrigemId = "analise-1",
         )
         whenever(repository.save(any<ModelAnalise>())).thenReturn(analise)
         whenever(repository.findById(analise.id)).thenReturn(Optional.of(analise))
@@ -80,7 +82,9 @@ class AnaliseRepositoryTest {
             contexto = contexto,
             estadoPrincipal = EstadoPrincipal.OUTRO,
             resultado = resultadoComNotasNulas(),
-            ilustracao = "ilustracao"
+            ilustracao = "ilustracao",
+            idUsuario = "user-1",
+            analiseOrigemId = "analise-1",
         )
         whenever(repository.findById(analise.id)).thenReturn(Optional.of(analise))
 

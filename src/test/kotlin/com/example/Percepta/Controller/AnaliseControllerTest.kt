@@ -24,7 +24,7 @@ class AnaliseControllerTest {
 
     @Test
     fun `recebe objetivo contexto e foto como multipart`() {
-        whenever(service.criar(eq("objetivo-1"), eq("contexto-1"), any())).thenReturn(
+        whenever(service.criar(eq("id-user-01"), eq("objetivo-1"), eq("contexto-1"), any())).thenReturn(
             AnaliseResponse(
                 id = "analise-1",
                 contextoId = "contexto-1",
@@ -48,6 +48,7 @@ class AnaliseControllerTest {
         mockMvc.perform(
             multipart("/api/analise")
                 .file(MockMultipartFile("foto", "foto.jpg", MediaType.IMAGE_JPEG_VALUE, byteArrayOf(1, 2, 3)))
+                .param("idUsuario", "id-user-01")
                 .param("objetivoId", "objetivo-1")
                 .param("contextoId", "contexto-1")
         )

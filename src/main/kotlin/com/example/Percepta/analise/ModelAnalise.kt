@@ -10,6 +10,7 @@ import java.util.UUID
 data class ModelAnalise(
     @Id
     val id: String = UUID.randomUUID().toString(),
+    val idUsuario: String,
     val objetivo: ObjetivoModel,
     val contexto: ModelContexto,
     val resultado: Resultado? = null,
@@ -17,5 +18,6 @@ data class ModelAnalise(
     val estadoPrincipal: EstadoPrincipal? = null,
     val analiseOrigemId: String? = null,
     val criadaEm: Instant = Instant.now(),
-    val respostaIa: RespostaIa? = null
+    val respostaIa: RespostaIa? = null,
+    val ativo: Boolean = true
 )

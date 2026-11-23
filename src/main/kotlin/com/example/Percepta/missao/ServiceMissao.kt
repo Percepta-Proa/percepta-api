@@ -7,8 +7,8 @@ import com.example.Percepta.dto.NotasAnalise
 import com.example.Percepta.genericExceptions.FotoInutilizavelException
 import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
-import com.example.Percepta.model.Missao
-import com.example.Percepta.repository.MissaoRepository
+import com.example.Percepta.model.ModelMissao
+import com.example.Percepta.repository.RepositoryMissao
 import org.springframework.stereotype.Service
 import java.time.Instant
 import kotlin.collections.emptyList
@@ -16,10 +16,10 @@ import kotlin.collections.emptyList
 @Service
 class ServiceMissao(
     private val analiseRepository: RepositoryMongoAnalise,
-    private val missaoRepository: MissaoRepository,
+    private val repositoryMissao: RepositoryMissao,
     private val clienteIa: ClienteIa
 ) {
-    fun gerarMissoes(idAnalise: String): List<Missao> {
+    fun gerarMissoes(idAnalise: String): List<ModelMissao> {
         val analise = analiseRepository.findById(idAnalise)
             .orElseThrow {
                 RecursoNaoEncontradoException("Analise não encontrada")
@@ -55,27 +55,27 @@ class ServiceMissao(
         val missoesGerais = clienteIa.gerarMissoes(request)
 
         val missoes = missoesGerais.missoes.map {
-            Missao(
+            ModelMissao(
                 analiseId = idAnalise.toString(),
                 titulo = it.titulo,
                 descricao = it.texto,
                 orientacaoPratica = it.orientacaoPratica
             )
         }
-        return missaoRepository.saveAll(missoes)
+        return repositoryMissao.saveAll(missoes)
     }
 
-    fun listarMissoes(idAnalise: String): List<Missao> {
+    fun listarMissoes(idAnalise: String): List<ModelMissao> {
 
         if (!analiseRepository.existsById(idAnalise)) {
             throw RecursoNaoEncontradoException("Análise não encontrada")
         }
 
-        return missaoRepository.findByAnaliseId(idAnalise)
+        return repositoryMissao.findByAnaliseId(idAnalise)
     }
 
     fun concluir(id: String): MissaoResponse {
-        val missao = missaoRepository.findById(id)
+        val missao = repositoryMissao.findById(id)
             .orElseThrow { RecursoNaoEncontradoException("Missão $id não encontrada") }
 
         if (missao.estado == EstadoMissao.CONCLUIDA) {
@@ -87,10 +87,10 @@ class ServiceMissao(
             concluidaEm = Instant.now().toString()
         )
 
-        return missaoRepository.save(atualizada).toResponse()
+        return repositoryMissao.save(atualizada).toResponse()
     }
 
-    private fun Missao.toResponse() = MissaoResponse(
+    private fun ModelMissao.toResponse() = MissaoResponse(
         id = id,
         analiseId = analiseId,
         titulo = titulo,

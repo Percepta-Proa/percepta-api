@@ -5,7 +5,7 @@ import org.springframework.data.mongodb.core.mapping.Document
 import java.util.UUID
 
 @Document("missoes")
-data class Missao(
+data class ModelMissao(
     @Id
     val id: String = UUID.randomUUID().toString(),
     val analiseId: String,

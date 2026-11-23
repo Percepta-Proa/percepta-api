@@ -2,24 +2,18 @@ package com.example.Percepta.controller
 
 import com.example.Percepta.dto.AnaliseResponse
 import com.example.Percepta.dto.ApiResponse
-import com.example.Percepta.dto.ContextoRequest
-import com.example.Percepta.dto.ContextoResponse
-import com.example.Percepta.dto.ObjetivoRequest
-import com.example.Percepta.dto.ObjetivoResponse
 import com.example.Percepta.service.ServiceAnalise
-import com.example.Percepta.service.ServiceContexto
-import com.example.Percepta.service.ServiceObjetivo
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
-import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -52,11 +46,12 @@ class ControllerAnalise(
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.OK)
     fun criar(
+        @RequestParam(required = false) idUsuario: String?,
         @RequestParam(required = false) objetivoId: String?,
         @RequestParam(required = false) contextoId: String?,
         @RequestParam(required = false) foto: MultipartFile?
     ): ApiResponse<AnaliseResponse> {
-        val data = serviceAnalise.criar(objetivoId, contextoId, foto)
+        val data = serviceAnalise.criar(idUsuario, objetivoId, contextoId, foto)
 
         return ApiResponse(
             status = "success",
@@ -65,6 +60,22 @@ class ControllerAnalise(
         )
     }
 
+    @Operation(
+        summary = "Listar todas as analises",
+        description = "Retorna todas as analises."
+    )
+    @ApiResponses(
+        SwaggerApiResponse(
+            responseCode = "200",
+            description = "Análises listadas com sucesso",
+            content = [
+                Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = Schema(implementation = ApiResponse::class)
+                )
+            ]
+        )
+    )
     @GetMapping
     fun listarTodos(): ApiResponse<List<AnaliseResponse>> {
         val data = serviceAnalise.listar()
@@ -73,6 +84,91 @@ class ControllerAnalise(
             status = "success",
             message = "Análises listadas com sucesso",
             data = data
+        )
+    }
+
+    @Operation(
+        summary = "Listar análises por usuário",
+        description = "Retorna as análises de um usuário específico."
+    )
+    @ApiResponses(
+        SwaggerApiResponse(
+            responseCode = "200",
+            description = "Análises listadas com sucesso",
+            content = [
+                Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = Schema(implementation = ApiResponse::class)
+                )
+            ]
+        )
+    )
+    @GetMapping("/usuario/{id}")
+    fun listarPorUsuarioId(
+        @PathVariable(required = true) idUsuario: String
+    ): ApiResponse<List<AnaliseResponse>> {
+        val data = serviceAnalise.listarAnalisesDoUsuarioId(idUsuario)
+
+        return ApiResponse(
+            status = "success",
+            message = "Análises listadas com sucesso",
+            data = data
+        )
+    }
+
+    @Operation(
+        summary = "Listar análise por id",
+        description = "Retorna uma análise específica."
+    )
+    @ApiResponses(
+        SwaggerApiResponse(
+            responseCode = "200",
+            description = "Análise listada com sucesso",
+            content = [
+                Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = Schema(implementation = ApiResponse::class)
+                )
+            ]
+        )
+    )
+    @GetMapping("/id/{id}")
+    fun listarPorId(
+        @PathVariable(required = true) id: String
+    ): ApiResponse<AnaliseResponse> {
+        val data = serviceAnalise.listarAnaliseId(id)
+
+        return ApiResponse(
+            status = "success",
+            message = "Análise listada com sucesso",
+            data = data
+        )
+    }
+
+    @Operation(
+        summary = "Deletar análise (Soft Delete)",
+        description = "Desativa uma análise específica."
+    )
+    @ApiResponses(
+        SwaggerApiResponse(
+            responseCode = "200",
+            description = "Análise deletada com sucesso"
+        ),
+        SwaggerApiResponse(
+            responseCode = "404",
+            description = "Análise não encontrada"
+        )
+    )
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    fun deletar(
+        @PathVariable id: String
+    ): ApiResponse<Unit> {
+        serviceAnalise.deletar(id)
+
+        return ApiResponse(
+            status = "success",
+            message = "Análise deletada com sucesso"
         )
     }
 }
