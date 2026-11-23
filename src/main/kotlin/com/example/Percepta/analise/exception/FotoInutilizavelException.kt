@@ -1,5 +1,7 @@
 package com.example.Percepta.genericExceptions
 
 
-class FotoInutilizavelException(message: String) :
-    RuntimeException(message)
+class FotoInutilizavelException(
+    message: String,
+    cause: Throwable? = null
+) : RuntimeException(message, cause)
