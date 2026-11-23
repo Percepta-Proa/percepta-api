@@ -75,8 +75,9 @@ class GerarListarMissoesTest {
 
         mvc.perform(post("/api/missoes/gerar/$id"))
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.length()").value(3))
-            .andExpect(jsonPath("$[0].concluida").value(false))
+            .andExpect(jsonPath("$.status").value("success"))
+            .andExpect(jsonPath("$.data.length()").value(3))
+            .andExpect(jsonPath("$.data[0].concluida").value(false))
 
         verify(repositoryMissao).saveAll(any<Iterable<ModelMissao>>())
     }
@@ -97,7 +98,8 @@ class GerarListarMissoesTest {
 
         mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$.status").value("success"))
+            .andExpect(jsonPath("$.data.length()").value(1))
     }
 
     @Test
@@ -109,7 +111,8 @@ class GerarListarMissoesTest {
 
         mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(0))
+            .andExpect(jsonPath("$.status").value("success"))
+            .andExpect(jsonPath("$.data.length()").value(0))
     }
 
     @Test

@@ -42,8 +42,9 @@ class ModelMissaoControllerTest {
         // EXECUTAR + CONFERIR
         mockMvc.perform(patch("/api/missoes/1/concluir"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value("1"))
-            .andExpect(jsonPath("$.estado").value("CONCLUIDA"))
+            .andExpect(jsonPath("$.status").value("success"))
+            .andExpect(jsonPath("$.data.id").value("1"))
+            .andExpect(jsonPath("$.data.estado").value("CONCLUIDA"))
     }
 
     @Test
