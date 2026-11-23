@@ -1,31 +1,31 @@
 package com.example.Percepta.repository
 
-import com.example.Percepta.model.Missao
+import com.example.Percepta.model.ModelMissao
 import org.springframework.beans.factory.annotation.Autowired
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
 import kotlin.test.assertEquals
 
 @SpringBootTest
-class MissaoRepositoryTest {
+class ModelRepositoryMissaoTest {
 
     @Autowired
-    lateinit var repository: MissaoRepository
+    lateinit var repository: RepositoryMissao
 
     @Test
     fun deveSalvarEBuscarMissao() {
-        val missao = Missao(
+        val modelMissao = ModelMissao(
             analiseId = "Analise-teste-001",
             titulo = "Melhorar a postura",
             descricao = "Pratique uma postura confiante.",
             orientacaoPratica = "Pratique em frente ao espelho."
         )
-        val salva = repository.save(missao)
+        val salva = repository.save(modelMissao)
         val id = requireNotNull(salva.id)
         try {
             val encontrada = repository.findById(id).orElseThrow()
-            assertEquals(missao.titulo, encontrada.titulo)
-            assertEquals(missao.descricao, encontrada.descricao)
+            assertEquals(modelMissao.titulo, encontrada.titulo)
+            assertEquals(modelMissao.descricao, encontrada.descricao)
         } finally {
             repository.deleteById(id)
         }

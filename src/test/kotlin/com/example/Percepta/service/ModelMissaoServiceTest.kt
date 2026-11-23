@@ -3,8 +3,8 @@ package com.example.Percepta.service
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
 import com.example.Percepta.model.EstadoMissao
-import com.example.Percepta.model.Missao
-import com.example.Percepta.repository.MissaoRepository
+import com.example.Percepta.model.ModelMissao
+import com.example.Percepta.repository.RepositoryMissao
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.mockito.Mockito
@@ -15,10 +15,10 @@ import java.util.Optional
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-class MissaoServiceTest {
+class ModelMissaoServiceTest {
 
     // Repository FALSO (dublê). Não toca no banco.
-    private val repository: MissaoRepository = mock(MissaoRepository::class.java)
+    private val repository: RepositoryMissao = mock(RepositoryMissao::class.java)
     private val analiseRepository: RepositoryMongoAnalise = mock(RepositoryMongoAnalise::class.java)
     private val clienteIa: ClienteIa = mock(ClienteIa::class.java)
 
@@ -27,7 +27,7 @@ class MissaoServiceTest {
 
     // Função auxiliar: cria uma missão pendente para reaproveitar.
     private fun missaoPendente(id: String) =
-        Missao(
+        ModelMissao(
             id = id,
             analiseId = "analise-1",
             titulo = "Teste",
@@ -41,8 +41,8 @@ class MissaoServiceTest {
         Mockito.`when`(repository.findById("1"))
             .thenReturn(Optional.of(missaoPendente("1")))
         // quando salvar, devolve a própria missão que recebeu
-        Mockito.`when`(repository.save(Mockito.any(Missao::class.java) ?: missaoPendente("1")))
-            .thenAnswer { it.getArgument<Missao>(0) }
+        Mockito.`when`(repository.save(Mockito.any(ModelMissao::class.java) ?: missaoPendente("1")))
+            .thenAnswer { it.getArgument<ModelMissao>(0) }
 
         // EXECUTAR
         val resposta = service.concluir("1")
@@ -74,6 +74,6 @@ class MissaoServiceTest {
 
         // CONFERIR
         assertEquals(data, resposta.concluidaEm)           // data original mantida
-        verify(repository, never()).save(Mockito.any(Missao::class.java) ?: concluida) // e NÃO salvou
+        verify(repository, never()).save(Mockito.any(ModelMissao::class.java) ?: concluida) // e NÃO salvou
     }
 }

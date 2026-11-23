@@ -1,4 +1,4 @@
-package com.example.Percepta
+package com.example.Percepta.service
 
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
@@ -17,6 +17,7 @@ import com.example.Percepta.model.ModelContexto
 import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryContextoMongo
 import com.example.Percepta.repository.RepositoryObjetivoMongo
+import com.example.Percepta.repository.RepositoryUsuarioMongo
 import com.example.Percepta.service.ClienteIa
 import com.example.Percepta.service.ServiceAnalise
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -34,11 +35,13 @@ class ServiceAnaliseTest {
     private val repositoryAnalise = org.mockito.kotlin.mock<RepositoryMongoAnalise>()
     private val repositoryObjetivo = org.mockito.kotlin.mock<RepositoryObjetivoMongo>()
     private val repositoryContexto = org.mockito.kotlin.mock<RepositoryContextoMongo>()
+    private val repositoryUsuario = org.mockito.kotlin.mock<RepositoryUsuarioMongo>()
     private val clienteIa = org.mockito.kotlin.mock<ClienteIa>()
     private val service = ServiceAnalise(
         repositoryAnalise,
         repositoryObjetivo,
         repositoryContexto,
+        repositoryUsuario,
         clienteIa
     )
     private val objetivo = ObjetivoModel(id = "objetivo-1", nome = "Confiança", codigo = "confianca")
@@ -71,7 +74,7 @@ class ServiceAnaliseTest {
             invocation.getArgument(0)
         }
 
-        val resposta = service.criar(objetivo.id, contexto.id, foto)
+        val resposta = service.criar("user-1", objetivo.id, contexto.id, foto)
 
         val salvo = argumentCaptor<ModelAnalise>()
         verify(repositoryAnalise).save(salvo.capture())
@@ -97,6 +100,7 @@ class ServiceAnaliseTest {
     @Test
     fun `listar deriva estado e situacao de analises antigas sem valores guardados`() {
         val antiga = ModelAnalise(
+            idUsuario = "user-1",
             objetivo = objetivo,
             contexto = contexto,
             respostaIa = RespostaIa(
@@ -105,7 +109,7 @@ class ServiceAnaliseTest {
                 postura = NotasPostura(60, 60, null)
             )
         )
-        whenever(repositoryAnalise.findAll()).thenReturn(listOf(antiga))
+        whenever(repositoryAnalise.findByAtivoTrue()).thenReturn(listOf(antiga))
 
         val resposta = service.listar().single()
 
@@ -120,11 +124,12 @@ class ServiceAnaliseTest {
     @Test
     fun `listar devolve outro sem metricas para foto inutilizavel`() {
         val inutilizavel = ModelAnalise(
+            idUsuario = "user-1",
             objetivo = objetivo,
             contexto = contexto,
             respostaIa = RespostaIa(fotoUtilizavel = false, motivoSeNao = "Foto escura.")
         )
-        whenever(repositoryAnalise.findAll()).thenReturn(listOf(inutilizavel))
+        whenever(repositoryAnalise.findByAtivoTrue()).thenReturn(listOf(inutilizavel))
 
         val resposta = service.listar().single()
 
@@ -139,7 +144,7 @@ class ServiceAnaliseTest {
         val foto = MockMultipartFile("foto", "foto.gif", "image/gif", byteArrayOf(1))
 
         assertThrows(TipoFotoNaoSuportadoException::class.java) {
-            service.criar("objetivo-1", "contexto-1", foto)
+        service.criar("user-1", "objetivo-1", "contexto-1", foto)
         }
     }
 }

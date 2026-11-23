@@ -5,7 +5,7 @@ import com.example.Percepta.controller.MissaoController
 import com.example.Percepta.dto.AnaliseRequest
 import com.example.Percepta.genericExceptions.GlobalExceptionHandler
 import com.example.Percepta.model.*
-import com.example.Percepta.repository.MissaoRepository
+import com.example.Percepta.repository.RepositoryMissao
 import com.example.Percepta.service.*
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.*
@@ -19,11 +19,11 @@ import java.util.UUID
 class GerarListarMissoesTest {
 
     private val analiseRepository = mock<RepositoryMongoAnalise>()
-    private val missaoRepository = mock<MissaoRepository>()
+    private val repositoryMissao = mock<RepositoryMissao>()
     private val clienteIa = ClienteIaStub(true)
 
     private val service = ServiceMissao(
-        analiseRepository, missaoRepository, clienteIa
+        analiseRepository, repositoryMissao, clienteIa
     )
     private val mvc = MockMvcBuilders
         .standaloneSetup(MissaoController(service))
@@ -45,6 +45,7 @@ class GerarListarMissoesTest {
 
         val analise = ModelAnalise(
             id = id,
+            idUsuario = UUID.randomUUID().toString(),
             objetivo = ObjetivoModel(
                 nome = "Confiança",
                 codigo = "confianca"
@@ -53,7 +54,7 @@ class GerarListarMissoesTest {
                 nome = "Profissional",
                 codigo = "profissional"
             ),
-            respostaIa = resposta
+            respostaIa = resposta,
         )
 
         whenever(analiseRepository.findById(id))
@@ -67,9 +68,9 @@ class GerarListarMissoesTest {
     fun deveGerarTresMissoes() {
         prepararAnalise(true)
 
-        whenever(missaoRepository.saveAll(any<Iterable<Missao>>()))
+        whenever(repositoryMissao.saveAll(any<Iterable<ModelMissao>>()))
             .thenAnswer {
-                it.getArgument<Iterable<Missao>>(0).toList()
+                it.getArgument<Iterable<ModelMissao>>(0).toList()
             }
 
         mvc.perform(post("/api/missoes/gerar/$id"))
@@ -77,22 +78,22 @@ class GerarListarMissoesTest {
             .andExpect(jsonPath("$.length()").value(3))
             .andExpect(jsonPath("$[0].concluida").value(false))
 
-        verify(missaoRepository).saveAll(any<Iterable<Missao>>())
+        verify(repositoryMissao).saveAll(any<Iterable<ModelMissao>>())
     }
 
     @Test
     fun deveListarMissoes() {
         prepararAnalise(true)
 
-        val missao = Missao(
+        val modelMissao = ModelMissao(
             analiseId = id,
             titulo = "Postura",
             descricao = "Melhore sua postura",
             orientacaoPratica = "Pratique no espelho"
         )
 
-        whenever(missaoRepository.findByAnaliseId(id))
-            .thenReturn(listOf(missao))
+        whenever(repositoryMissao.findByAnaliseId(id))
+            .thenReturn(listOf(modelMissao))
 
         mvc.perform(get("/api/missoes/$id"))
             .andExpect(status().isOk)
@@ -103,7 +104,7 @@ class GerarListarMissoesTest {
     fun deveRetornarListaVazia() {
         prepararAnalise(true)
 
-        whenever(missaoRepository.findByAnaliseId(id))
+        whenever(repositoryMissao.findByAnaliseId(id))
             .thenReturn(emptyList())
 
         mvc.perform(get("/api/missoes/$id"))
@@ -130,6 +131,6 @@ class GerarListarMissoesTest {
         mvc.perform(post("/api/missoes/gerar/$id"))
             .andExpect(status().isUnprocessableEntity)
 
-        verifyNoInteractions(missaoRepository)
+        verifyNoInteractions(repositoryMissao)
     }
 }

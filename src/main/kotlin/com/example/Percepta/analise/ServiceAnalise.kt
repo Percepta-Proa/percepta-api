@@ -1,5 +1,6 @@
 package com.example.Percepta.service
 
+import com.example.Percepta.analise.exception.AnaliseNaoEncontrada
 import com.example.Percepta.dto.AnaliseResponse
 import com.example.Percepta.contexto.ContextoException.ContextoNaoEncontrado
 import com.example.Percepta.genericExceptions.FotoMuitoGrandeException
@@ -12,6 +13,8 @@ import com.example.Percepta.analise.repository.RepositoryMongoAnalise
 import com.example.Percepta.dto.AnaliseRequest
 import com.example.Percepta.dto.InvestimentoResponse
 import com.example.Percepta.dto.MetricasResponse
+import com.example.Percepta.genericExceptions.RecursoNaoEncontradoException
+import com.example.Percepta.repository.RepositoryUsuarioMongo
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import kotlin.math.roundToInt
@@ -21,9 +24,11 @@ class ServiceAnalise(
     private val repositoryAnalise: RepositoryMongoAnalise,
     private val repositoryObjetivo: RepositoryObjetivoMongo,
     private val repositoryContexto: RepositoryContextoMongo,
+    private val repositoryUsuario: RepositoryUsuarioMongo,
     private val clienteIa: ClienteIa
 ) {
-    fun criar(objetivoId: String?, contextoId: String?, foto: MultipartFile?): AnaliseResponse {
+    fun criar(idUsuario: String?, objetivoId: String?, contextoId: String?, foto: MultipartFile?): AnaliseResponse {
+        require(!idUsuario.isNullOrBlank()) { "Campo idUsuario é obrigatório" }
         require(!objetivoId.isNullOrBlank()) { "Campo objetivoId é obrigatório" }
         require(!contextoId.isNullOrBlank()) { "Campo contextoId é obrigatório" }
         require(foto != null && !foto.isEmpty) { "Campo foto é obrigatório" }
@@ -50,6 +55,7 @@ class ServiceAnalise(
 
         val analiseSalva = repositoryAnalise.save(
             ModelAnalise(
+                idUsuario = idUsuario,
                 objetivo = objetivo,
                 contexto = contexto,
                 respostaIa = respostaIa
@@ -64,7 +70,35 @@ class ServiceAnalise(
     }
 
     fun listar(): List<AnaliseResponse> {
-        return repositoryAnalise.findAll().map { it.toResponse() }
+        return repositoryAnalise.findByAtivoTrue().map { it.toResponse() }
+    }
+
+    fun listarAnaliseId(id: String): AnaliseResponse {
+        return repositoryAnalise.findByIdAndAtivoTrue(id).orElseThrow { AnaliseNaoEncontrada(id) }.toResponse()
+    }
+
+    fun listarAnalisesDoUsuarioId(idUsuario: String): List<AnaliseResponse> {
+        return repositoryAnalise.findAllByIdUsuarioAndAtivoTrue(idUsuario).map { it.toResponse() }
+    }
+
+    fun listarAnalisesDoUsuarioEmail(emailUsuario: String): List<AnaliseResponse> {
+        val usuario = repositoryUsuario
+            .findByEmailAndAtivoTrue(emailUsuario.trim())
+            .orElseThrow {
+                RecursoNaoEncontradoException(
+                    "Usuário com e-mail '$emailUsuario' não encontrado"
+                )
+            }
+
+        return repositoryAnalise
+            .findAllByIdUsuarioAndAtivoTrue(usuario.id)
+            .map { it.toResponse() }
+    }
+
+    fun deletar(id: String) {
+        val analise = repositoryAnalise.findByIdAndAtivoTrue(id)
+            .orElseThrow { AnaliseNaoEncontrada(id) }
+        repositoryAnalise.save(analise.copy(ativo = false))
     }
 
     private companion object {
@@ -78,6 +112,7 @@ class ServiceAnalise(
 
         return AnaliseResponse(
             id = id,
+            idUsuario = idUsuario,
             contextoId = contexto.id,
             objetivoId = objetivo.id,
 
