@@ -105,9 +105,9 @@ class ControllerAnalise(
     )
     @GetMapping("/usuario/{id}")
     fun listarPorUsuarioId(
-        @PathVariable(required = true) idUsuario: String
+        @PathVariable(required = true) id: String
     ): ApiResponse<List<AnaliseResponse>> {
-        val data = serviceAnalise.listarAnalisesDoUsuarioId(idUsuario)
+        val data = serviceAnalise.listarAnalisesDoUsuarioId(id)
 
         return ApiResponse(
             status = "success",

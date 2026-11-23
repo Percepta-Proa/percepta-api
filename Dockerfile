@@ -5,13 +5,10 @@ COPY gradlew .
 COPY gradle gradle
 COPY build.gradle.kts settings.gradle.kts ./
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
-RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew dependencies --no-daemon > /dev/null 2>&1 || true
 
 COPY src src
-RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew bootJar -x test --no-daemon && \
-    cp build/libs/$(ls build/libs | grep -v 'plain' | head -n 1) /app/app.jar
+ENV GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx1024m -XX:MaxMetaspaceSize=512m"
+RUN ./gradlew bootJar -x test --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
@@ -19,7 +16,7 @@ WORKDIR /app
 RUN useradd --system --no-create-home appuser
 USER appuser
 
-COPY --from=build /app/app.jar app.jar
+COPY --from=build /app/build/libs/*.jar app.jar
 
 EXPOSE 8080
 
