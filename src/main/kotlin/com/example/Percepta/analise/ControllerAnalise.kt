@@ -49,9 +49,10 @@ class ControllerAnalise(
         @RequestParam(required = false) idUsuario: String?,
         @RequestParam(required = false) objetivoId: String?,
         @RequestParam(required = false) contextoId: String?,
-        @RequestParam(required = false) foto: MultipartFile?
+        @RequestParam(required = false) foto: MultipartFile?,
+        @RequestParam(required = false) analiseOrigemId: String?
     ): ApiResponse<AnaliseResponse> {
-        val data = serviceAnalise.criar(idUsuario, objetivoId, contextoId, foto)
+        val data = serviceAnalise.criar(idUsuario, objetivoId, contextoId, foto, analiseOrigemId)
 
         return ApiResponse(
             status = "success",
@@ -143,6 +144,13 @@ class ControllerAnalise(
             message = "Análise listada com sucesso",
             data = data
         )
+    }
+
+    @GetMapping("/{id}")
+    fun buscarPorId(
+        @PathVariable(required = true) id: String
+    ): ApiResponse<AnaliseResponse> {
+        return listarPorId(id)
     }
 
     @Operation(

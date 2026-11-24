@@ -6,6 +6,7 @@ import com.example.Percepta.ia.dto.EstadoPrincipal
 import com.example.Percepta.service.ServiceAnalise
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -24,7 +25,7 @@ class AnaliseControllerTest {
 
     @Test
     fun `recebe objetivo contexto e foto como multipart`() {
-        whenever(service.criar(eq("id-user-01"), eq("objetivo-1"), eq("contexto-1"), any())).thenReturn(
+        whenever(service.criar(eq("id-user-01"), eq("objetivo-1"), eq("contexto-1"), any(), anyOrNull())).thenReturn(
             AnaliseResponse(
                 id = "analise-1",
                 contextoId = "contexto-1",

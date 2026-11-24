@@ -27,7 +27,13 @@ class ServiceAnalise(
     private val repositoryUsuario: RepositoryUsuarioMongo,
     private val clienteIa: ClienteIa
 ) {
-    fun criar(idUsuario: String?, objetivoId: String?, contextoId: String?, foto: MultipartFile?): AnaliseResponse {
+    fun criar(
+        idUsuario: String?,
+        objetivoId: String?,
+        contextoId: String?,
+        foto: MultipartFile?,
+        analiseOrigemId: String? = null
+    ): AnaliseResponse {
         require(!idUsuario.isNullOrBlank()) { "Campo idUsuario é obrigatório" }
         require(!objetivoId.isNullOrBlank()) { "Campo objetivoId é obrigatório" }
         require(!contextoId.isNullOrBlank()) { "Campo contextoId é obrigatório" }
@@ -58,7 +64,8 @@ class ServiceAnalise(
                 idUsuario = idUsuario,
                 objetivo = objetivo,
                 contexto = contexto,
-                respostaIa = respostaIa
+                respostaIa = respostaIa,
+                analiseOrigemId = analiseOrigemId
             )
         )
 
@@ -143,7 +150,9 @@ class ServiceAnalise(
             },
 
             estadoPrincipal = d.estado,
-            situacaoObjetivo = d.situacao
+            situacaoObjetivo = d.situacao,
+            analiseOrigemId = analiseOrigemId,
+            criadaEm = criadaEm.toString()
         )
     }
 }

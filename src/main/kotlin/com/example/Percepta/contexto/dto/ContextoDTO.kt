@@ -12,4 +12,6 @@ data class ContextoResponse(
     val id: String,
     @NotBlank
     val nome: String,
+    val codigo: String? = null,
+    val descricao: String? = null
 )

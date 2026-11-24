@@ -26,7 +26,8 @@ class ServiceObjetivoImplementation(
         val data = repository.save(objetivo)
         return ObjetivoResponse(
             id = data.id,
-            nome = data.nome
+            nome = data.nome,
+            codigo = data.codigo
         )
     }
 
@@ -35,7 +36,8 @@ class ServiceObjetivoImplementation(
         return data.map{
             ObjetivoResponse(
                 id = it.id,
-                nome = it.nome
+                nome = it.nome,
+                codigo = it.codigo
             )
         }
     }
@@ -48,5 +50,5 @@ class ServiceObjetivoImplementation(
             .orElseThrow { ObjetivoNaoEncontrado(id) }
             .toResponse()
 
-    private fun ObjetivoModel.toResponse() = ObjetivoResponse(id = id, nome = nome)
+    private fun ObjetivoModel.toResponse() = ObjetivoResponse(id = id, nome = nome, codigo = codigo)
 }

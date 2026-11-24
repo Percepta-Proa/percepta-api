@@ -26,7 +26,8 @@ class ServiceContextoImplementation(
         val data = repository.save(contexto)
          return ContextoResponse(
             id = data.id,
-            nome = data.nome
+            nome = data.nome,
+            codigo = data.codigo
          )
     }
 
@@ -35,7 +36,8 @@ class ServiceContextoImplementation(
         return data.map{
             ContextoResponse(
                 id = it.id,
-                nome = it.nome
+                nome = it.nome,
+                codigo = it.codigo
             )
         }
     }
@@ -50,6 +52,7 @@ class ServiceContextoImplementation(
 
     private fun ModelContexto.toResponse() = ContextoResponse(
         id = this.id,
-        nome = this.nome
+        nome = this.nome,
+        codigo = this.codigo
     )
 }

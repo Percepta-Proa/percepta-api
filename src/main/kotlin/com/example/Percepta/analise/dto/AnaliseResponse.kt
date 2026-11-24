@@ -60,7 +60,13 @@ data class AnaliseResponse(
     val estadoPrincipal: EstadoPrincipal,
 
     @field:Schema(description = "Situação do objetivo calculada pelo backend", nullable = true)
-    val situacaoObjetivo: SituacaoObjetivo?
+    val situacaoObjetivo: SituacaoObjetivo?,
+
+    @field:Schema(description = "Identificador da análise de origem em reavaliações", nullable = true)
+    val analiseOrigemId: String? = null,
+
+    @field:Schema(description = "Data de criação da análise em formato ISO-8601", nullable = true)
+    val criadaEm: String? = null
 )
 
 @Schema(name = "MetricasResponse", description = "Médias de roupa e postura calculadas pelo backend, de 0 a 100")
