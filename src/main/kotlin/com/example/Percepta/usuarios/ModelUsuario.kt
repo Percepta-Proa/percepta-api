@@ -13,5 +13,6 @@ data class ModelUsuario(
     val email: String,
     val nome: String,
     val idade: Int,
-    val ativo: Boolean = true
+    val ativo: Boolean = true,
+    val plano: String = "FREE"
 )

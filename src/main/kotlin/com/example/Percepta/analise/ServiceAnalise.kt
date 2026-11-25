@@ -18,6 +18,9 @@ import com.example.Percepta.repository.RepositoryUsuarioMongo
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import kotlin.math.roundToInt
+import com.example.Percepta.genericExceptions.LimitePlanoExcedidoException
+import java.time.YearMonth
+import java.time.ZoneId
 
 @Service
 class ServiceAnalise(
@@ -49,6 +52,44 @@ class ServiceAnalise(
             ?.lowercase()
             ?.takeIf { it in TIPOS_FOTO_ACEITOS }
             ?: throw TipoFotoNaoSuportadoException()
+
+        // Verifica o plano e o limite mensal do usuário
+        val usuario = repositoryUsuario.findByIdAndAtivoTrue(idUsuario)
+            .orElseThrow {
+                RecursoNaoEncontradoException("Usuário não encontrado")
+            }
+
+        val limiteMensal = when (usuario.plano.uppercase()) {
+            "PREMIUM" -> 30
+            else -> 3
+        }
+
+        val fusoHorario = ZoneId.of("America/Sao_Paulo")
+        val mesAtual = YearMonth.now(fusoHorario)
+
+        val inicioMes = mesAtual.atDay(1)
+            .atStartOfDay(fusoHorario)
+            .toInstant()
+
+        val inicioProximoMes = mesAtual.plusMonths(1)
+            .atDay(1)
+            .atStartOfDay(fusoHorario)
+            .toInstant()
+
+        val analisesUtilizadas =
+            repositoryAnalise.countByIdUsuarioAndAtivoTrueAndCriadaEmGreaterThanEqualAndCriadaEmLessThan(
+                idUsuario,
+                inicioMes,
+                inicioProximoMes
+            )
+
+        if (analisesUtilizadas >= limiteMensal) {
+            throw LimitePlanoExcedidoException(
+                "Você atingiu o limite de $limiteMensal análises do seu plano ${usuario.plano} neste mês."
+            )
+        }
+
+
 
         val objetivo = repositoryObjetivo.findById(objetivoId)
             .orElseThrow { ObjetivoNaoEncontrado(objetivoId) }

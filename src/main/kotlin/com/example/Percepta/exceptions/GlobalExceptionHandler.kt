@@ -46,11 +46,36 @@ class GlobalExceptionHandler {
         return ApiError(message = message, errors = errors)
     }
 
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(IdentificadorUsuarioInvalidoException::class)
+    fun handleIdentificadorInvalido(exception: IdentificadorUsuarioInvalidoException): ApiError {
+        log.warn("Identificador do dispositivo ausente ou inválido", exception)
+        return ApiError(
+            message = exception.message ?: "Identificador do dispositivo ausente ou inválido.",
+            codigo = "IDENTIFICADOR_INVALIDO"
+        )
+    }
+
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(LimiteAnalisesAtingidoException::class)
+    fun handleLimiteAnalisesAtingido(exception: LimiteAnalisesAtingidoException): ApiError {
+        log.warn("Limite de análises atingido", exception)
+        return ApiError(
+            message = exception.message ?: "Você usou suas 2 análises gratuitas. Conheça nossos planos.",
+            codigo = "LIMITE_ANALISES_ATINGIDO"
+        )
+    }
+
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
-    @ExceptionHandler(IaLimiteExcedidoException::class)
-    fun handleIaLimiteExcedido(exception: IaLimiteExcedidoException): ApiError {
-        log.warn("Limite de uso da IA excedido", exception)
-        return ApiError(message = exception.message ?: "Tente novamente em alguns instantes")
+    @ExceptionHandler(IaLimiteExcedidoException::class, LimitePlanoExcedidoException::class)
+    fun handleLimiteExcedido(exception: Exception): ApiError {
+        log.warn("Limite mensal do plano ou requisições excedido", exception)
+        val message = when (exception) {
+            is LimitePlanoExcedidoException -> exception.message ?: "Você atingiu seu limite mensal de análises"
+            is IaLimiteExcedidoException -> exception.message ?: "A IA está com muitas requisições no momento. Tente novamente em instantes"
+            else -> exception.message ?: "Limite excedido"
+        }
+        return ApiError(message = message)
     }
 
     @ResponseStatus(HttpStatus.CONFLICT)

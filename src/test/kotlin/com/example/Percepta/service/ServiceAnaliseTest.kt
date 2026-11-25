@@ -1,6 +1,7 @@
 package com.example.Percepta.service
 
 import com.example.Percepta.analise.repository.RepositoryMongoAnalise
+import com.example.Percepta.genericExceptions.LimitePlanoExcedidoException
 import com.example.Percepta.genericExceptions.TipoFotoNaoSuportadoException
 import com.example.Percepta.ia.dto.AjustesSugeridos
 import com.example.Percepta.ia.dto.AlternativaInvestimento
@@ -14,6 +15,7 @@ import com.example.Percepta.ia.dto.SituacaoDimensao
 import com.example.Percepta.ia.dto.SituacaoObjetivo
 import com.example.Percepta.model.ModelAnalise
 import com.example.Percepta.model.ModelContexto
+import com.example.Percepta.model.ModelUsuario
 import com.example.Percepta.model.ObjetivoModel
 import com.example.Percepta.repository.RepositoryContextoMongo
 import com.example.Percepta.repository.RepositoryObjetivoMongo
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.mock.web.MockMultipartFile
@@ -67,6 +70,9 @@ class ServiceAnaliseTest {
     fun `analisa e persiste somente o que a ia devolveu`() {
         val foto = MockMultipartFile("foto", "foto.jpg", "image/jpeg", byteArrayOf(1, 2, 3))
         val resultadoIa = respostaIa()
+        val usuario =
+            ModelUsuario(id = "user-1", email = "test@example.com", nome = "Test", idade = 25, plano = "PREMIUM")
+        whenever(repositoryUsuario.findByIdAndAtivoTrue("user-1")).thenReturn(Optional.of(usuario))
         whenever(repositoryObjetivo.findById(objetivo.id)).thenReturn(Optional.of(objetivo))
         whenever(repositoryContexto.findById(contexto.id)).thenReturn(Optional.of(contexto))
         whenever(clienteIa.analisar(any())).thenReturn(resultadoIa)
@@ -144,7 +150,26 @@ class ServiceAnaliseTest {
         val foto = MockMultipartFile("foto", "foto.gif", "image/gif", byteArrayOf(1))
 
         assertThrows(TipoFotoNaoSuportadoException::class.java) {
-        service.criar("user-1", "objetivo-1", "contexto-1", foto)
+            service.criar("user-1", "objetivo-1", "contexto-1", foto)
+        }
+    }
+
+    @Test
+    fun `recusa criacao se limite mensal do plano for excedido`() {
+        val foto = MockMultipartFile("foto", "foto.jpg", "image/jpeg", byteArrayOf(1, 2, 3))
+        val usuarioFree =
+            ModelUsuario(id = "user-1", email = "test@example.com", nome = "Test", idade = 25, plano = "FREE")
+        whenever(repositoryUsuario.findByIdAndAtivoTrue("user-1")).thenReturn(Optional.of(usuarioFree))
+        whenever(
+            repositoryAnalise.countByIdUsuarioAndAtivoTrueAndCriadaEmGreaterThanEqualAndCriadaEmLessThan(
+                eq("user-1"),
+                any(),
+                any()
+            )
+        ).thenReturn(3L)
+
+        assertThrows(LimitePlanoExcedidoException::class.java) {
+            service.criar("user-1", objetivo.id, contexto.id, foto)
         }
     }
 }
